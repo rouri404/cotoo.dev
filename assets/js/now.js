@@ -1,4 +1,4 @@
-// /now page: live clock, degree progress bar, current Spotify track and latest GitHub commit
+// /now page: live clock, degree progress bar, current Spotify track and latest GitHub activity
 (function () {
   const music = document.getElementById("nowMusic");
   const commit = document.getElementById("nowCommit");
@@ -132,20 +132,17 @@
     })
     .catch(() => {});
 
-  // 5. Latest GitHub commit
+  // 5. Latest GitHub activity
   fetch("/api/github")
     .then((r) => (r.ok ? r.json() : Promise.reject()))
     .then((g) => {
       if (!g.found) return;
       const a = document.createElement("a");
-      a.href = `https://github.com/rouri404/${encodeURIComponent(g.repo)}`;
+      a.href = "https://github.com/rouri404";
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.textContent = g.repo;
-      const sub = document.createElement("span");
-      sub.className = "now-live-sub";
-      sub.textContent = ` · ${ago(g.created_at)}`;
-      showRow(commit, tr("último commit"), [a, sub]);
+      a.textContent = dayAgo(g.date);
+      showRow(commit, tr("última atividade"), [a]);
     })
     .catch(() => {});
 })();

@@ -6,3 +6,10 @@ window.tr = function (pt, vars) {
   return vars ? text.replace(/\{(\w+)\}/g, (_, key) => vars[key]) : text;
 };
 window.LOCALE = window.I18N_EN ? "en-US" : "pt-BR";
+// How long ago a calendar day ("YYYY-MM-DD") was, counted in São Paulo days
+window.dayAgo = function (date) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const days = Math.max(0, Math.round((Date.parse(today) - Date.parse(date)) / 86400000));
+  if (days === 0) return tr("hoje");
+  return days === 1 ? tr("ontem") : tr("há {n} dias", { n: days });
+};

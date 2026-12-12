@@ -5,8 +5,8 @@
 export const HOME_EN = [
   // Head
   ['Architecture and Technology IT Intern na Ideal CTVM, estudante de Engenharia de Software na FIAP. Projetos de back-end, infraestrutura e sistemas.', 'Architecture and Technology IT Intern at Ideal CTVM and Software Engineering student at FIAP. Back-end, infrastructure and systems projects.'],
-  ['Gabriel Couto | Engenheiro de Software', 'Gabriel Couto | Software Engineer'],
-  ['Gabriel Couto — Engenheiro de Software', 'Gabriel Couto — Software Engineer'],
+  ['Gabriel Couto | Estudante de Engenharia de Software', 'Gabriel Couto | Software Engineering Student'],
+  ['Gabriel Couto — Estudante de Engenharia de Software', 'Gabriel Couto — Software Engineering Student'],
   ['"inLanguage": "pt-BR"', '"inLanguage": "en"'],
 
   // Top of the page
@@ -15,7 +15,7 @@ export const HOME_EN = [
   ['title="Alternar tema" role="button" tabindex="0" aria-label="Alternar tema"', 'title="Toggle theme" role="button" tabindex="0" aria-label="Toggle theme"'],
   ['aria-label="Contador de visitas" title="visitas"', 'aria-label="Visit counter" title="visits"'],
   ['<span class="visit-label">visitas</span>', '<span class="visit-label">visits</span>'],
-  ['<p class="eyebrow">// formação</p>', '<p class="eyebrow">// education</p>'],
+  ['<p class="eyebrow" role="heading" aria-level="2">// formação</p>', '<p class="eyebrow" role="heading" aria-level="2">// education</p>'],
   ['<span class="education-name">Engenharia de Software</span>', '<span class="education-name">Software Engineering</span>'],
   ['FIAP — ago/2024 – jul/2028', 'FIAP — Aug 2024 – Jul 2028'],
   ['<p class="tagline">back-end e infraestrutura, hoje perto de sistemas de trading</p>', '<p class="tagline">back-end and infrastructure, now close to trading systems</p>'],
@@ -23,36 +23,34 @@ export const HOME_EN = [
   ['<span class="project-proof">R$ 0 por mês, cerca de 93% servido do cache</span>', '<span class="project-proof">R$ 0 a month, about 93% served from cache</span>'],
   ['<span class="project-proof">&lt; R$ 300 por unidade, contra cerca de R$ 15 mil</span>', '<span class="project-proof">&lt; R$ 300 per unit, against about R$ 15k</span>'],
   ['<p class="hint">role ou clique para continuar</p>', '<p class="hint">scroll or click to continue</p>'],
-  ['<p class="role">engenheiro de software</p>', '<p class="role">software engineer</p>'],
 
   // Projects
-  ['<p class="eyebrow">// projetos</p>', '<p class="eyebrow">// projects</p>'],
+  ['<p class="eyebrow" role="heading" aria-level="2">// projetos</p>', '<p class="eyebrow" role="heading" aria-level="2">// projects</p>'],
   ['Telemetria e detecção de enchentes em tempo real (Edge/IoT) — <span class="shimmer">1º lugar</span> FIAP GS 2025', 'Real-time flood telemetry and detection (Edge/IoT) — <span class="shimmer">1st place</span> FIAP GS 2025'],
   ['Gestão clínica com cache em memória (Redis) e GraphQL — Hospital São Rafael', 'Clinic management with in-memory caching (Redis) and GraphQL — Hospital São Rafael'],
-  ['Processamento de imagem e OCR local de baixa latência no clipboard GNU/Linux', 'Image processing and low-latency local OCR to the clipboard on GNU/Linux'],
+  ['Processamento de imagem e OCR local de baixa latência de uma área da tela, com o texto copiado para a área de transferência no GNU/Linux', 'Image processing and low-latency local OCR of a screen area, with the text copied to the clipboard on GNU/Linux'],
   ['Portal de notícias acadêmico com cache na borda da Vercel', 'Academic news portal with edge caching on Vercel'],
   ['Plugin de Minecraft que dá a cada jogador premium o UUID certo, mesmo em servidor offline-mode', 'Minecraft plugin that gives every premium player the right UUID, even on offline-mode servers'],
   ['Configurador do Attack Shark X85 Pro no Linux, com o protocolo HID refeito do zero', 'Attack Shark X85 Pro configurator for Linux, with its HID protocol rebuilt from scratch'],
   ['<span class="desc">Esse portfólio :P</span>', '<span class="desc">This portfolio :P</span>'],
-  ['aria-label="Stack e status"', 'aria-label="Stack and status"'],
   ['<span class="project-status">no Modrinth</span>', '<span class="project-status">on Modrinth</span>'],
-  ['<span class="project-status">no ar</span>', '<span class="project-status">up</span>'],
+  ['<span class="project-status">no ar</span>', '<span class="project-status">live</span>'],
 
   // Tech stack
-  ['<p class="eyebrow">// stack técnica</p>', '<p class="eyebrow">// tech stack</p>'],
+  ['<p class="eyebrow" role="heading" aria-level="2">// stack técnica</p>', '<p class="eyebrow" role="heading" aria-level="2">// tech stack</p>'],
   ['<span class="name">Sistemas &amp; Baixa Latência</span>', '<span class="name">Systems &amp; Low Latency</span>'],
   ['Java, QuickFIX/J, Linux Internals, HID/WebHID, Engenharia Reversa, Concorrência</span>', 'Java, QuickFIX/J, Linux Internals, HID/WebHID, Reverse Engineering, Concurrency</span>'],
   ['<span class="name">Redes &amp; Infraestrutura</span>', '<span class="name">Networking &amp; Infrastructure</span>'],
   ['Sockets (TCP/UDP), Protocolo FIX, MQTT, Docker, Kubernetes, AWS, Cloudflare</span>', 'Sockets (TCP/UDP), FIX Protocol, MQTT, Docker, Kubernetes, AWS, Cloudflare</span>'],
   ['<span class="name">Back-end &amp; Dados</span>', '<span class="name">Back-end &amp; Data</span>'],
-  ['<span class="name">Observabilidade &amp; Automação</span>', '<span class="name">Observability &amp; Automation</span>'],
+  ['<span class="name">Automação</span>', '<span class="name">Automation</span>'],
   ['React, Tailwind CSS, Expo, Canvas Puro</span>', 'React, Tailwind CSS, Expo, Plain Canvas</span>'],
 
   // Experience, blog and activity
-  ['<p class="eyebrow">// experiência</p>', '<p class="eyebrow">// experience</p>'],
-  ['Ideal CTVM — dez/2025 - o momento', 'Ideal CTVM — Dec 2025 – present'],
+  ['<p class="eyebrow" role="heading" aria-level="2">// experiência</p>', '<p class="eyebrow" role="heading" aria-level="2">// experience</p>'],
+  ['Ideal CTVM — dez/2025 - atual', 'Ideal CTVM — Dec 2025 – present'],
   ['Kumon Brasil — jan/2022 - dez/2025', 'Kumon Brasil — Jan 2022 – Dec 2025'],
-  ['<p class="eyebrow">// blog</p>', '<p class="eyebrow">// blog (in Portuguese)</p>'],
+  ['<p class="eyebrow" role="heading" aria-level="2">// blog</p>', '<p class="eyebrow" role="heading" aria-level="2">// blog (in Portuguese)</p>'],
   ['<span class="name">Construindo o OEDLA</span>', '<span class="name">Building OEDLA</span>'],
   ['Como cache, proxy e roteamento no edge transformaram planos gratuitos numa plataforma editorial rápida e segura, com custo de infraestrutura zero.', 'How edge caching, proxying and routing turned free plans into a fast, secure editorial platform at zero infrastructure cost.'],
   ['<span class="name">Decifrando o X85 Pro</span>', '<span class="name">Decoding the X85 Pro</span>'],
@@ -62,10 +60,10 @@ export const HOME_EN = [
   ['<a href="/now/" class="blog-all-btn" title="O que estou fazendo agora">', '<a href="/en/now/" class="blog-all-btn" title="What I am up to now">'],
   ['<a href="/uses/" class="blog-all-btn" title="O que eu uso no dia a dia">', '<a href="/en/uses/" class="blog-all-btn" title="What I use every day">'],
   ['<a href="/colophon/" class="blog-all-btn" title="Como este site é feito">', '<a href="/en/colophon/" class="blog-all-btn" title="How this site is built">'],
-  ['<p class="eyebrow">// atividade no github</p>', '<p class="eyebrow">// github activity</p>'],
+  ['<p class="eyebrow" role="heading" aria-level="2">// atividade no github</p>', '<p class="eyebrow" role="heading" aria-level="2">// github activity</p>'],
 
   // Contact
-  ['<p class="eyebrow">// contato</p>', '<p class="eyebrow">// contact</p>'],
+  ['<p class="eyebrow" role="heading" aria-level="2">// contato</p>', '<p class="eyebrow" role="heading" aria-level="2">// contact</p>'],
   ['id="contactExpandBtn">enviar mensagem</button>', 'id="contactExpandBtn">send a message</button>'],
   ['aria-label="Nome"', 'aria-label="Name"'],
   ['aria-label="E-mail"', 'aria-label="Email"'],
@@ -88,7 +86,7 @@ export const HOME_EN = [
 
   // Ideal CTVM
   ['Atuação como estagiário na área de arquitetura e tecnologia da Ideal CTVM (corretora institucional e HFT, 50,1% Itaú).', 'Intern in the architecture and technology team at Ideal CTVM (an institutional and HFT brokerage, 50.1% owned by Itaú).'],
-  ['<strong>Conectividade e protocolo FIX:</strong> Introdução e atuação prática com o protocolo <strong>FIX</strong> utilizando <strong>QuickFIX/J</strong>, acompanhando a integração de gateways de mercado e o fluxo de mensageria financeira.', '<strong>Connectivity and FIX protocol:</strong> Hands-on work with the <strong>FIX</strong> protocol using <strong>QuickFIX/J</strong>, following the integration of market gateways and the flow of financial messaging.'],
+  ['<strong>Conectividade e protocolo FIX:</strong> Introdução e atuação prática com o protocolo <strong>FIX</strong> utilizando <strong>QuickFIX/J</strong>, acompanhando a integração de gateways de mercado e o fluxo de mensageria financeira.', '<strong>Connectivity and FIX protocol:</strong> Introduction and hands-on work with the <strong>FIX</strong> protocol using <strong>QuickFIX/J</strong>, following the integration of market gateways and the flow of financial messaging.'],
   ['<strong>Back-end:</strong> Apoio no desenvolvimento e manutenção de serviços internos com <strong>Java</strong> e <strong>TypeScript</strong>, auxiliando no processamento de dados e suporte a rotinas operacionais.', '<strong>Back-end:</strong> Helping build and maintain internal services in <strong>Java</strong> and <strong>TypeScript</strong>, supporting data processing and operational routines.'],
   ['<strong>Ambiente de missão crítica:</strong> Aprendizado contínuo sobre sistemas de trading, redes, sockets de baixa latência e requisitos de alta confiabilidade em ambiente institucional.', '<strong>Mission-critical environment:</strong> Ongoing learning about trading systems, networking, low-latency sockets and high-reliability requirements in an institutional setting.'],
 
@@ -106,7 +104,7 @@ export const HOME_EN = [
   ['<strong>Sensores no bueiro:</strong> Um ESP32 numa caixa selada (IP67), fixada fora da linha d\'água, lê um sensor analógico de nível de água e a umidade de um DHT22 perto da base, que denuncia o acúmulo antes de a água subir. Roda com bateria Li-ion e painel solar, ou com a rede elétrica municipal.', '<strong>Sensors in the drain:</strong> An ESP32 in a sealed (IP67) box, mounted above the waterline, reads an analog water level sensor and the humidity from a DHT22 near the base, which gives away the build-up before the water rises. It runs on a Li-ion battery and a solar panel, or on the city power grid.'],
   ['<strong>Dados em tempo real:</strong> Os dispositivos enviam as leituras por MQTT para o broker FIWARE, e o dashboard em Python e Django mostra o nível de cada bueiro, os alertas e um mapa dos dispositivos pelos bairros.', '<strong>Real-time data:</strong> The devices send their readings over MQTT to the FIWARE broker, and the Python and Django dashboard shows the level of each drain, the alerts and a map of the devices across neighborhoods.'],
   ['<strong>Alertas:</strong> Quando o nível passa de um limite definido, o sistema dispara o aviso por HTTP ou SMS. O dashboard também guarda o histórico de enchentes por local, com gráficos e relatórios mensais.', '<strong>Alerts:</strong> When the level goes past a set limit, the system sends the warning over HTTP or SMS. The dashboard also keeps the flood history per location, with charts and monthly reports.'],
-  ['<strong>Custo baixo:</strong> Menos de R$ 300 por unidade, usando ESP32, sensores comuns e plataformas de código aberto (Mosquitto e FIWARE). Uma solução parecida, de um projeto da FAPESP, custa cerca de R$ 15 mil por unidade. Isso permite instalar dezenas de bueiros críticos em cidades pequenas, e não só pontos isolados.', '<strong>Low cost:</strong> Under R$ 300 per unit, using an ESP32, common sensors and open source platforms (Mosquitto and FIWARE). A similar solution from a FAPESP project costs about R$ 15,000 per unit. That makes it possible to cover dozens of critical drains in small towns, not just a few isolated spots.'],
+  ['<strong>Custo baixo:</strong> Menos de R$ 300 por unidade, usando ESP32, sensores comuns e plataformas de código aberto (Mosquitto e FIWARE). Uma solução parecida, de um projeto da FAPESP, custa cerca de R$ 15 mil por unidade. Isso permite monitorar dezenas de bueiros críticos em cidades pequenas, e não só pontos isolados.', '<strong>Low cost:</strong> Under R$ 300 per unit, using an ESP32, common sensors and open source platforms (Mosquitto and FIWARE). A similar solution from a FAPESP project costs about R$ 15,000 per unit. That makes it possible to monitor dozens of critical drains in small towns, not just a few isolated spots.'],
 
   // Moskitto Radar
   ["App e modelo de IA que apontam o risco de roubo por lugar e horário na Grande São Paulo", "App and AI model that show the risk of robbery by place and time across Greater São Paulo"],
@@ -135,7 +133,7 @@ export const HOME_EN = [
 
   // Grabtext
   ['<strong>Grabtext — OCR de tela para Linux</strong>', '<strong>Grabtext — Screen OCR for Linux</strong>'],
-  ['Ferramenta open source para GNU/Linux que copia para a área de transferência o texto de qualquer coisa que apareça na tela: imagem, vídeo, PDF protegido ou página web. Você aperta uma tecla, seleciona a área e cola o texto com <code>Ctrl+V</code>.', 'An open source GNU/Linux tool that copies to the clipboard the text of anything on the screen: an image, a video, a protected PDF or a web page. You press a key, select the area and paste the text with <code>Ctrl+V</code>.'],
+  ['Ferramenta open source para GNU/Linux que copia para a área de transferência o texto de uma área da tela: imagem, vídeo, PDF protegido ou página web. Você aperta uma tecla, seleciona a área e cola o texto com <code>Ctrl+V</code>.', 'An open source GNU/Linux tool that copies to the clipboard the text of an area of the screen: an image, a video, a protected PDF or a web page. You press a key, select the area and paste the text with <code>Ctrl+V</code>.'],
   ['Grabtext em uso: a área com o texto escrito à mão é selecionada no Flameshot e confirmada', 'Grabtext in use: the area with handwritten text is selected in Flameshot and confirmed'],
   ['<strong>Captura:</strong> A seleção da área usa o Flameshot, e o reconhecimento de caracteres usa o Tesseract, com OCR em português e inglês.', '<strong>Capture:</strong> The area is selected with Flameshot and the characters are recognized by Tesseract, with OCR in Portuguese and English.'],
   ['<strong>Interface gráfica e CLI:</strong> No modo gráfico basta apertar <code>INSERT</code>. Na linha de comando, <code>grabtext process</code> lê imagens e pastas inteiras, e <code>grabtext monitor</code> fica de olho numa pasta e processa o que chegar.', '<strong>GUI and CLI:</strong> In graphical mode you just press <code>INSERT</code>. On the command line, <code>grabtext process</code> reads images and whole folders, and <code>grabtext monitor</code> watches a folder and processes whatever lands in it.'],
@@ -145,7 +143,7 @@ export const HOME_EN = [
 
   // OEDLA
   ['<strong>OEDLA (Unicamp) — Portal de Notícias &amp; Arquitetura de Cache</strong>', '<strong>OEDLA (Unicamp) — News Portal &amp; Cache Architecture</strong>'],
-  ['Arquitetei a infraestrutura e a plataforma do OEDLA, observatório acadêmico sediado na Unicamp: um <strong>portal de notícias</strong> feito para aguentar picos de tráfego, aparecer bem nas buscas e abrir rápido para os leitores no Brasil.', 'I designed the infrastructure and platform of OEDLA, an academic observatory based at Unicamp: a <strong>news portal</strong> built to handle traffic spikes, rank well in search and load fast for readers in Brazil.'],
+  ['Com Pedro Graciani, arquitetei a infraestrutura e a plataforma do OEDLA, observatório acadêmico sediado na Unicamp: um <strong>portal de notícias</strong> feito para aguentar picos de tráfego, aparecer bem nas buscas e abrir rápido para os leitores no Brasil.', 'With Pedro Graciani, I designed the infrastructure and platform of OEDLA, an academic observatory based at Unicamp: a <strong>news portal</strong> built to handle traffic spikes, rank well in search and load fast for readers in Brazil.'],
   ['Página inicial do OEDLA, com o destaque do observatório e as publicações recentes', 'OEDLA home page, with the observatory banner and the latest publications'],
   ['<strong>Publicação:</strong> Fluxo editorial, gestão de artigos e dossiês e categorias por tema, para conteúdo jornalístico e acadêmico.', '<strong>Publishing:</strong> Editorial workflow, management of articles and dossiers, and topic categories for journalistic and academic content.'],
   ['<strong>SEO:</strong> Schema.org (<code>NewsArticle</code>), metadados Open Graph e Twitter, sitemaps dinâmicos e URLs legíveis, para indexar nos buscadores e no Google Notícias.', '<strong>SEO:</strong> Schema.org (<code>NewsArticle</code>), Open Graph and Twitter metadata, dynamic sitemaps and readable URLs, for indexing in search engines and Google News.'],
@@ -166,7 +164,7 @@ export const HOME_EN = [
   ['<strong>Resolução no login:</strong> Consulta o nick na API da Mojang no <code>AsyncPlayerPreLoginEvent</code>, antes de o jogador ser criado. Contas premium recebem o UUID real, e as demais mantêm o UUID offline.', '<strong>Resolved at Login:</strong> It looks the name up on the Mojang API in <code>AsyncPlayerPreLoginEvent</code>, before the player is created. Premium accounts get their real UUID, and everyone else keeps the offline one.'],
   ['<strong>Cache em disco:</strong> As respostas ficam em <code>uuid-cache.yml</code> com TTL configurável (24 horas por padrão), para não consultar a Mojang a cada entrada.', '<strong>Disk Cache:</strong> Answers are stored in <code>uuid-cache.yml</code> with a configurable TTL (24 hours by default), so Mojang is not queried on every join.'],
   ['<strong>Nunca bloqueia o login:</strong> Se a Mojang estiver lenta, fora do ar ou limitando requisições (HTTP 429), usa o cache expirado ou o UUID offline, sem passar do <code>timeout-ms</code>.', '<strong>Never Blocks a Login:</strong> If Mojang is slow, down or rate limiting (HTTP 429), it uses the expired cache entry or the offline UUID, never waiting past <code>timeout-ms</code>.'],
-  ['<strong>Overrides por nick:</strong> Liga ou desliga a checagem premium para um nick específico, independente da configuração global, mesmo antes de o jogador entrar pela primeira vez.', '<strong>Per-Name Overrides:</strong> Turns the premium check on or off for a single name, regardless of the global setting, even before that player first joins.'],
+  ['<strong>Overrides por nick:</strong> Liga ou desliga a checagem premium para um nick específico, independentemente da configuração global, mesmo antes de o jogador entrar pela primeira vez.', '<strong>Per-Name Overrides:</strong> Turns the premium check on or off for a single name, regardless of the global setting, even before that player first joins.'],
   ['<strong>Bans por identidade:</strong> Um ban em qualquer identidade conhecida do nick (UUID offline, UUID premium ou nome) é aplicado, então ninguém burla um ban trocando de UUID.', '<strong>Identity-Aware Bans:</strong> A ban on any known identity of a name (offline UUID, premium UUID or the name itself) is enforced, so nobody gets around a ban by switching UUIDs.'],
   ['<strong>Comandos de admin:</strong> <code>/premiumuuid</code> (ou <code>/puuid</code>) recarrega a configuração, mostra o estado de um jogador, limpa o cache e define os overrides.', '<strong>Admin Commands:</strong> <code>/premiumuuid</code> (or <code>/puuid</code>) reloads the config, shows a player\'s state, clears the cache and sets the overrides.'],
   ['<strong>Testado de ponta a ponta:</strong> Feito em Java para o Paper e testado em sete versões dele (da 1.21.1 à 26.3) a cada commit, sob licença GPLv3.', '<strong>Tested End to End:</strong> Written in Java for Paper and tested on seven Paper versions (1.21.1 to 26.3) on every commit, under the GPLv3 license.'],
@@ -186,6 +184,18 @@ export const HOME_EN = [
   ['<strong>Um código, três formatos:</strong> Site em React e Three.js que roda no navegador via WebHID, AppImage em Electron com janela própria e o Dorsal Screen, uma janela pequena só para trocar a imagem da tela.', '<strong>One Codebase, Three Forms:</strong> A React and Three.js website that runs in the browser over WebHID, an Electron AppImage with its own window and Dorsal Screen, a small window just for changing the screen\'s picture.'],
   ['<strong>Modo demo:</strong> Sem o teclado em mãos, <code>?demo</code> no endereço repete respostas reais de um X85 Pro, e as escritas ficam só na memória.', '<strong>Demo Mode:</strong> With no keyboard at hand, <code>?demo</code> in the address replays real answers from an X85 Pro, and writes stay in memory.'],
   ['Macros e atualização de firmware ficaram de fora de propósito, pelo risco de brickar o teclado.', 'Macros and firmware updates are left out on purpose, because of the risk of bricking the keyboard.'],
+
+  // devdeck
+  ['<span class="desc">Seu GitHub vira carta, com lutas de cartas ao vivo contra outros devs</span>', '<span class="desc">Your GitHub becomes a card, with live card battles against other devs</span>'],
+  ['<span class="project-proof">a carta sai na hora e o desafio é por link</span>', '<span class="project-proof">the card is ready at once and a challenge is just a link</span>'],
+  ['<strong>devdeck — Seu GitHub em carta</strong>', '<strong>devdeck — Your GitHub as a Card</strong>'],
+  ['Digite um usuário do GitHub e a carta sai na hora: stats, raridade e tipo calculados do perfil público, com uma ficha que explica de onde vem cada número. Depois, dois devs sentam na mesma mesa e lutam com cartas em tempo real.', 'Type a GitHub username and the card is ready at once: stats, rarity and type computed from the public profile, with a sheet that explains where each number comes from. Then two devs sit at the same table and battle with cards in real time.'],
+  ['Página inicial do devdeck, com o campo para digitar o usuário do GitHub e as cartas viradas', 'devdeck home page, with the GitHub username field and two face-down cards'],
+  ['A minha carta no devdeck, com nota geral, cidade isométrica e os dois ataques', 'My card on devdeck, with its overall score, isometric city and two attacks'],
+  ['<strong>Carta:</strong> O tipo vem da linguagem principal, a raridade vem de estrelas e atividade recente, e a experiência faz a carta evoluir de bit a terabyte.', '<strong>Card:</strong> The type comes from the main language, rarity from stars and recent activity, and experience evolves the card from bit to terabyte.'],
+  ['<strong>Luta ao vivo:</strong> Cada rodada tem 15 segundos, as duas cartas viram juntas e o desafio é um link.', '<strong>Live Battle:</strong> Each round lasts 15 seconds, both cards flip together and a challenge is a link.'],
+  ['<strong>Sem trapaça:</strong> O servidor decide cada jogada e só revela a carta do oponente depois que os dois jogaram.', '<strong>No Cheating:</strong> The server decides every play and only reveals the opponent\'s card after both have played.'],
+  ['<strong>No README:</strong> A carta sai em PNG ou SVG, em tema claro ou escuro, em português ou inglês.', '<strong>In a README:</strong> The card comes as PNG or SVG, light or dark, in Portuguese or English.'],
 
   // Unfinished projects (their cards are commented out)
   ['Actions Heartbeat (Em Construção)', 'Actions Heartbeat (Under Construction)'],

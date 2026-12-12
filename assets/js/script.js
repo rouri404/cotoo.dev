@@ -68,7 +68,7 @@ const langSwap = (() => {
   }
 })();
 // Also filled by heatmap.js, which shares these globals
-const widgetData = { github: null, visits: null, spotify: null, status: null, heatmap: null };
+const widgetData = { github: null, visits: null, spotify: null, status: null, heatmap: null, projectsOpen: false };
 
 // Education progress (FIAP Aug 2024 – Jul 2028)
 (function initEducationProgress() {
@@ -106,7 +106,13 @@ function goToMenu() {
   heroStage.classList.remove("active");
   menuStage.classList.add("active");
   const wrapper = document.querySelector(".scroll-wrapper");
-  if (wrapper) wrapper.scrollTop = 0;
+  if (wrapper) {
+    wrapper.scrollTop = 0;
+    // Arrows, PageDown and Space scroll whatever has the focus
+    wrapper.tabIndex = -1;
+    wrapper.style.outline = "none";
+    wrapper.focus({ preventScroll: true });
+  }
 }
 
 function goToHero() {
@@ -128,12 +134,33 @@ window.addEventListener("click", (e) => {
     return;
   }
 
-  if (document.body.dataset.stage === "hero") {
-    goToMenu();
-  } else {
-    goToHero();
-  }
+  // Only forward: a stray click or tap in the menu must not throw the reader back
+  if (document.body.dataset.stage === "hero") goToMenu();
 });
+
+// Touch has no wheel: swipe up to leave the hero, swipe down at the top of the menu to go back
+let swipe = null;
+window.addEventListener(
+  "touchstart",
+  (e) => {
+    const wrapper = document.querySelector(".scroll-wrapper");
+    const busy = e.touches.length > 1 || modalIsOpen() || e.target.closest(".mascot-box, .term, .modal-overlay, .spotify-widget");
+    swipe = busy ? null : { y: e.touches[0].clientY, atTop: !wrapper || wrapper.scrollTop <= 0 };
+  },
+  { passive: true },
+);
+window.addEventListener(
+  "touchend",
+  (e) => {
+    if (!swipe) return;
+    const dy = e.changedTouches[0].clientY - swipe.y;
+    if (document.body.dataset.stage === "menu") {
+      if (dy > 80 && swipe.atTop) goToHero();
+    } else if (dy < -50) goToMenu();
+    swipe = null;
+  },
+  { passive: true },
+);
 
 window.addEventListener(
   "wheel",
@@ -203,8 +230,17 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (["Enter", " ", "ArrowDown", "PageDown"].includes(e.key)) goToMenu();
-  if (["Escape", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) goToHero();
+  if (["Enter", " ", "ArrowDown", "PageDown"].includes(e.key)) {
+    // The key that leaves the hero must not also scroll the menu it opens
+    if (document.body.dataset.stage !== "menu" && document.activeElement === document.body) e.preventDefault();
+    goToMenu();
+  }
+  // Going back only from the top, so the same keys can scroll the menu up
+  const scroller = document.querySelector(".scroll-wrapper");
+  if (["Escape", "ArrowUp", "PageUp"].includes(e.key) && (!scroller || scroller.scrollTop <= 0)) {
+    if (scroller) scroller.blur();
+    goToHero();
+  }
 });
 
 let modalOpener = null;
@@ -289,6 +325,41 @@ function warmModal(modal) {
   if (modal) modal.querySelectorAll(".modal-shot img").forEach((img) => (img.loading = "eager"));
 }
 
+// Only the featured projects show at first; the button unfolds the rest. Without scripts the whole list is there
+(function () {
+  const list = document.getElementById("projectList");
+  const btn = document.getElementById("projectsToggle");
+  if (!list || !btn) return;
+  const extra = list.querySelectorAll("li:not(.featured)").length;
+  if (!extra) return;
+  let timer = 0;
+
+  function show(open) {
+    widgetData.projectsOpen = open;
+    list.classList.toggle("is-collapsed", !open);
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = open ? tr("ver menos") : tr("ver mais projetos (+{n})", { n: extra });
+  }
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = !widgetData.projectsOpen;
+    show(open);
+    clearTimeout(timer);
+    list.classList.toggle("is-revealing", open);
+    if (open) timer = setTimeout(() => list.classList.remove("is-revealing"), 900);
+    // Folding shrinks the page above the button, which can leave it off screen
+    else btn.scrollIntoView({ block: "nearest" });
+  });
+  // Enter and Space belong to the button, not to the stage
+  btn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") e.stopPropagation();
+  });
+
+  show(!!(langSwap && langSwap.projectsOpen));
+  btn.hidden = false;
+})();
+
 // An <li> cannot be a button or link, so the role and the focus live on the card's label
 document.querySelectorAll(".projects:not(#techList)").forEach((list) => list.setAttribute("role", "none"));
 document.querySelectorAll(".projects li:not(.static)").forEach((li) => {
@@ -364,6 +435,16 @@ if (mailtoLink) {
     e.stopPropagation();
   });
 }
+
+const contactFormWrapper = document.getElementById("contactFormWrapper");
+function syncContactForm() {
+  if (!contactEmail || !contactExpandable || !contactFormWrapper) return;
+  const open = contactExpandable.classList.contains("is-expanded");
+  contactFormWrapper.inert = !open;
+  contactEmail.setAttribute("aria-expanded", String(open));
+}
+if (contactExpandable) new MutationObserver(syncContactForm).observe(contactExpandable, { attributes: true, attributeFilter: ["class"] });
+syncContactForm();
 
 if (contactEmail && contactExpandable) {
   contactEmail.addEventListener("click", (e) => {
@@ -637,11 +718,11 @@ themeToggle.addEventListener("click", (e) => {
   document.body.classList.add("is-transitioning");
   
   const elementsToFlip = document.querySelectorAll(
-    '.theme-toggle, .top-nav, .nav-blog-btn, .nav-blog-text, .nav-lang, h1, h2, .letter-3d-wrapper, p, li, .sq, .name, .desc, .project-proof, .socials a img, .spotify-widget, .github-status, .visit-counter, .visit-digit, .education-card, .education-section, .contact-email, .btn, .blog-all-btn, .native-arrow, .link-arrow, .modal-link-text, .modal-shot, .shot-viewer img, .contact-form, .contact-form input, .contact-form textarea, .modal-content, .modal-close, .modal-font, code, .menu-col, .projects, .mascot, .mascot-bubble, .mascot-bubble a, .heat-cell, .term-title, .term-close, .term-line, .term-prompt, .term-input, .term-ghost, .project-meta .chip, .project-status'
+    '.theme-toggle, .top-nav, .nav-blog-btn, .nav-blog-text, .nav-lang, h1, h2, .letter-3d-wrapper, p, li, .sq, .name, .desc, .project-proof, .socials a img, .spotify-widget, .github-status, .visit-counter, .visit-digit, .education-card, .education-section, .contact-email, .btn, .blog-all-btn, .projects-toggle, .native-arrow, .link-arrow, .modal-link-text, .modal-shot, .shot-viewer img, .contact-form, .contact-form input, .contact-form textarea, .modal-content, .modal-close, .modal-font, code, .menu-col, .projects, .mascot, .mascot-bubble, .mascot-bubble a, .heat-cell, .term-title, .term-close, .term-line, .term-prompt, .term-input, .term-ghost, .project-meta .chip, .project-status'
   );
   
   const ditherBandRatio = 1 / 1.5;
-  const borderSel = '.education-card, .mascot-bubble, .btn, .modal-content, .shot-viewer img, .contact-form input, .contact-form textarea, .menu-col, .projects li, .blog-all-btn, .visit-digit, .project-meta .chip';
+  const borderSel = '.education-card, .mascot-bubble, .btn, .modal-content, .shot-viewer img, .contact-form input, .contact-form textarea, .menu-col, .projects li, .blog-all-btn, .projects-toggle, .visit-digit, .project-meta .chip';
   const inactiveStage = heroStage.classList.contains("active") ? menuStage : heroStage;
   const vh = window.innerHeight;
   const flips = [];
@@ -1209,13 +1290,7 @@ function revealStatus(el, text) {
 }
 
 function githubText(data) {
-  const diff = Math.floor((new Date() - new Date(data.created_at)) / 60000);
-  if (diff === 0) return tr("último commit: agora mesmo");
-  let timeStr = "";
-  if (diff < 60) timeStr = `${diff}m`;
-  else if (diff < 1440) timeStr = `${Math.floor(diff / 60)}h`;
-  else timeStr = `${Math.floor(diff / 1440)}d`;
-  return tr("último commit: {time} atrás", { time: timeStr });
+  return tr("última atividade: {when}", { when: dayAgo(data.date) });
 }
 
 async function fetchGithubActivity() {

@@ -307,7 +307,7 @@ code {
 
 .eyebrow {
   font-size: clamp(0.8rem, 2vw, 1.1rem);
-  opacity: 0.5;
+  opacity: var(--label-opacity);
   margin-bottom: 1.5rem;
   padding-left: calc(10px + 0.8rem); /* Alinha com o texto, já que o .sq é invisível por padrão */
 }
@@ -490,7 +490,7 @@ code {
 
 .projects .desc {
   font-size: clamp(0.7rem, 1.6vw, 0.95rem);
-  opacity: 0.55;
+  opacity: var(--label-opacity);
 }
 
 /* The three projects that lead the list */
@@ -877,6 +877,10 @@ code {
   animation: visitIn 0.4s steps(4) both;
 }
 
+.visit-counter[hidden] {
+  display: none;
+}
+
 .visit-label {
   opacity: 0.72;
 }
@@ -919,6 +923,13 @@ code {
   width: 3ch;
   text-align: left;
   animation: statusDots 1.2s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .github-status.loading::after {
+    animation: none;
+    content: "...";
+  }
 }
 
 .github-status.leaving {
@@ -1023,6 +1034,13 @@ code {
 .nav-blog-btn:active,
 .nav-lang:active {
   opacity: 0.5;
+}
+
+/* Larger hit area for touch, without changing the link's box or look */
+.nav-lang::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
 }
 
 .theme-toggle {
@@ -1510,6 +1528,10 @@ body.is-transitioning *::after {
   .modal-content {
     padding: 2.75rem 1.5rem 2rem;
   }
+  .contact-form input,
+  .contact-form textarea {
+    font-size: 16px; /* Below 16px, iOS Safari zooms in on focus */
+  }
 }
 
 .modal-content p {
@@ -1646,6 +1668,13 @@ body.is-transitioning *::after {
   background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Cpath d='M0 0h1v1h-1zM6 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Cpath d='M0 0h1v1h-1zM6 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Larger hit area for touch, without moving or resizing the visible X */
+.modal-close::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
 }
 
 .modal-close:hover {
@@ -1875,7 +1904,8 @@ body:not(.reading-mode) .modal-content p > strong:first-child {
   box-sizing: border-box;
 }
 
-.blog-all-btn {
+.blog-all-btn,
+.projects-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -1892,7 +1922,8 @@ body:not(.reading-mode) .modal-content p > strong:first-child {
   transition: transform 0.08s steps(2), background-color 0.08s, color 0.08s;
 }
 
-.blog-all-btn::after {
+.blog-all-btn::after,
+.projects-toggle::after {
   content: "";
   position: absolute;
   inset: -6px;
@@ -1900,15 +1931,48 @@ body:not(.reading-mode) .modal-content p > strong:first-child {
 }
 
 .blog-all-btn:hover,
-.blog-all-btn:focus-visible {
+.blog-all-btn:focus-visible,
+.projects-toggle:hover,
+.projects-toggle:focus-visible {
   transform: translateY(-4px);
   background-color: var(--text-color);
   color: var(--bg-color);
 }
 
 .blog-all-btn:hover::after,
-.blog-all-btn:focus-visible::after {
+.blog-all-btn:focus-visible::after,
+.projects-toggle:hover::after,
+.projects-toggle:focus-visible::after {
   transform: translateY(4px);
+}
+
+/* The projects beyond the featured ones stay folded until asked for (script.js) */
+.projects-toggle {
+  margin: 1.6rem 0 0 calc(10px + 0.8rem);
+  pointer-events: auto;
+}
+
+.projects-toggle[hidden] {
+  display: none;
+}
+
+#projectList.is-collapsed li:not(.featured) {
+  display: none;
+}
+
+/* Just unfolded: they come in right away, not on the delays of the menu's first entry */
+#stage-menu.active #projectList.is-revealing li:not(.featured) {
+  animation-delay: 0s;
+}
+
+#stage-menu.active #projectList.is-revealing li:nth-child(7) { animation-delay: 0.08s; }
+#stage-menu.active #projectList.is-revealing li:nth-child(8) { animation-delay: 0.16s; }
+#stage-menu.active #projectList.is-revealing li:nth-child(9) { animation-delay: 0.24s; }
+
+@media (prefers-reduced-motion: reduce) {
+  #stage-menu.active #projectList.is-revealing li {
+    animation: none;
+  }
 }
 
 .link-arrow {

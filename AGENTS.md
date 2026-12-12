@@ -21,7 +21,7 @@ This file provides context and strict rules for any AI agent working on the `cot
 - **Theme Transitions (MANDATORY):** Every new element, component, or style that has any theme-dependent color MUST be wired into the theme transition. This is not optional and not a follow-up task: do it in the same change that introduces the element. See **Section 4** for the full checklist.
 
 ### 3. APIs & Backend
-- **GitHub API:** To fetch real-time commit data, ALWAYS use the **GitHub Search API** (`/search/commits`) instead of the Events API (`/events`), because the Events API has a 15-30 minute caching delay.
+- **GitHub API:** The "last activity" widget (`/api/github`) reads the contribution calendar, by day, so private work counts without being exposed. To fetch real-time commit data, ALWAYS use the **GitHub Search API** (`/search/commits`) instead of the Events API (`/events`), because the Events API has a 15-30 minute caching delay.
 - **Cache-Control Headers:** Apply appropriate caching to serverless functions:
   - Proxied external reads: Use `s-maxage=60, stale-while-revalidate=120` to prevent third-party rate limits.
   - Real-time/counter endpoints (e.g. `/api/visits`): ALWAYS use `Cache-Control: no-store`.

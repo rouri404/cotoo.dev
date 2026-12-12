@@ -1,3 +1,13 @@
+// Day of the latest GitHub activity. It comes from the contribution calendar, which also counts private repositories
+// without exposing anything about them, and needs no more than the read:user scope
+const QUERY = `query {
+  user(login: "rouri404") {
+    contributionsCollection {
+      contributionCalendar { weeks { contributionDays { date contributionCount } } }
+    }
+  }
+}`;
+
 export default async function handler(req, res) {
   const { GITHUB_TOKEN } = process.env;
 
@@ -6,13 +16,13 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Use Search API for real-time commit data
-    const response = await fetch("https://api.github.com/search/commits?q=author:rouri404&sort=author-date&order=desc", {
+    const response = await fetch("https://api.github.com/graphql", {
+      method: "POST",
       headers: {
         Authorization: `Bearer ${GITHUB_TOKEN}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json",
       },
+      body: JSON.stringify({ query: QUERY }),
     });
 
     // Cache Vercel response to prevent rate limits
@@ -23,17 +33,13 @@ export default async function handler(req, res) {
     }
 
     const data = await response.json();
-    const lastCommit = data.items && data.items.length > 0 ? data.items[0] : null;
-
-    if (!lastCommit) {
-      return res.status(200).json({ found: false });
+    const weeks = data.data?.user?.contributionsCollection?.contributionCalendar?.weeks;
+    if (!weeks) {
+      return res.status(502).json({ error: "GitHub API error" });
     }
 
-    return res.status(200).json({
-      found: true,
-      created_at: lastCommit.commit.author.date,
-      repo: lastCommit.repository.name,
-    });
+    const last = weeks.flatMap((week) => week.contributionDays).filter((day) => day.contributionCount > 0).pop();
+    return res.status(200).json(last ? { found: true, date: last.date } : { found: false });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }

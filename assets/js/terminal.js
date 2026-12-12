@@ -15,6 +15,7 @@
   };
 
   const PROJECTS = [
+    ["devdeck", "https://devdeck.cotoo.dev", "seu GitHub em carta, com lutas de cartas ao vivo"],
     ["Protech The Future", "https://gs2025.cotoo.dev", "telemetria e detecção de enchentes em tempo real, 1º lugar FIAP GS 2025"],
     ["Moskitto Radar", "https://gs2026.cotoo.dev", "risco de roubo por lugar e horário na Grande São Paulo, com app e modelo de IA"],
     ["CRMed", "https://crmed.cotoo.dev", "gestão clínica com Redis e GraphQL, Hospital São Rafael"],
@@ -29,7 +30,7 @@
     ["sistemas", "Java, QuickFIX/J, Linux Internals, HID/WebHID, Engenharia Reversa, Concorrência"],
     ["redes", "Sockets (TCP/UDP), Protocolo FIX, MQTT, Docker, Kubernetes, AWS, Cloudflare"],
     ["back-end", "Redis, PostgreSQL, Python, scikit-learn, Node.js, TypeScript, GraphQL, Prisma"],
-    ["observabilidade", "Grafana, Jaeger, GitHub Actions, Shell Scripting"],
+    ["automação", "GitHub Actions, Shell Scripting"],
     ["front-end", "React, Tailwind CSS, Expo, Canvas Puro"],
   ].map(([area, items]) => [tr(area), tr(items)]);
 
@@ -792,7 +793,7 @@
           return el;
         };
         const visits = live(getJson("/api/visits"), (d) => (typeof d.visits === "number" && d.visits > 0 ? d.visits.toLocaleString(LOCALE) : ""));
-        const commit = live(getJson("/api/github"), (d) => (d.found ? d.repo + ", " + ago(d.created_at) : ""));
+        const commit = live(getJson("/api/github"), (d) => (d.found ? dayAgo(d.date) : ""));
         const postCount = live(loadPosts(), (list) => (list.length ? String(list.length) : ""));
 
         const spotify = live(
@@ -821,7 +822,7 @@
           [NF.desktop, tr("tela"), window.innerWidth + "x" + window.innerHeight + (dpr > 1 ? " @" + +dpr.toFixed(2) + "x" : "")],
           [NF.clock, "uptime", mins + (mins === 1 ? " min" : " mins")],
           [NF.user, tr("visitas"), visits],
-          [NF.github, "commit", commit],
+          [NF.github, tr("atividade"), commit],
           [NF.book, "posts", postCount],
           [NF.music, tr("ouvindo"), spotify],
           [null, "", swatch],
@@ -1265,7 +1266,8 @@
     e.stopPropagation();
     if (e.key === "Escape") {
       close();
-    } else if (e.key === "Tab") {
+    } else if (e.key === "Tab" && !e.shiftKey && input.value) {
+      // With nothing typed, Tab moves the focus on, so the close button can be reached
       e.preventDefault();
       complete();
     } else if (e.key === "ArrowRight" && input.selectionStart === input.value.length && suggestion()) {

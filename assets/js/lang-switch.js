@@ -3,10 +3,7 @@
 // when the scroll is restored; after a switch the first paint waits for it
 (function () {
   const wrapper = document.querySelector(".scroll-wrapper");
-  if (langSwap && langSwap.stage === "menu") {
-    goToMenu();
-    if (wrapper) wrapper.scrollTo({ top: langSwap.scroll || 0, behavior: "instant" });
-  }
+  if (langSwap && langSwap.stage === "menu") jump(langSwap.scroll || 0);
   // A frame later the no-transition class goes
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("lang-swap")));
 
@@ -17,7 +14,7 @@
     try {
       sessionStorage.setItem("lang_swap", JSON.stringify({
         stage: document.body.dataset.stage || "hero",
-        scroll: wrapper ? wrapper.scrollTop : 0,
+        scroll: trip || !wrapper ? 0 : wrapper.scrollTop,
         ...widgetData,
         t: Date.now(),
       }));

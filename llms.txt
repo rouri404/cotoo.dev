@@ -18,6 +18,7 @@ The site is available in Portuguese (default) and English. Blog posts are writte
 
 - [devdeck](https://devdeck.cotoo.dev): card game where a GitHub profile becomes a card, with live battles between developers (TypeScript, Next.js, PostgreSQL, Redis, Ably).
 - [Dorsal](https://dorsal.cotoo.dev): Linux configurator for the Attack Shark X85 Pro keyboard, with its HID protocol rebuilt from scratch ([source](https://github.com/rouri404/dorsal))
+- [Sorteco](https://sorteco.cotoo.dev): Discord bot that splits the people in a voice channel into random teams, with no database and no always-on server ([source](https://github.com/rouri404/sorteco))
 - [OEDLA (Unicamp)](https://oedla.ifch.unicamp.br): Academic news portal on Vercel's edge cache, at R$ 0 per month with about 93% served from cache
 - [Protech The Future](https://gs2025.cotoo.dev): Real-time flood telemetry and detection (Edge/IoT), 1st place at FIAP GS 2025, under R$ 300 per unit against about R$ 15 thousand ([source](https://github.com/rouri404/site-gs-fiap))
 - [Moskitto Radar](https://gs2026.cotoo.dev): App and AI model that estimate robbery risk by place and time in Greater São Paulo, from 239 thousand real robberies across 129 places, conceived and architected by Gabriel in a team of 4 ([source](https://github.com/GrupoMoskitto/gs2026))

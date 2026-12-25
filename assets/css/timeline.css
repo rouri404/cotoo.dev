@@ -1,0 +1,244 @@
+/* The ruler under the experience and the education (assets/js/timeline.js). Each row gets its stretch of time as a band, all
+   on the same scale, and the ruler below is their axis: a thread per month, and a cloth card on the thread of the cursor.
+   The script adds .has-timeline to the column; without it nothing here applies */
+.tl-band {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 3px;
+  margin-top: 0.35rem;
+}
+
+/* The card of the course already puts some space between its parts */
+.education-card > .tl-band {
+  margin-top: -0.05rem;
+}
+
+.tl-band > * {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.tl-ahead {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.tl-gone {
+  background: color-mix(in srgb, currentColor 34%, transparent);
+}
+
+.tl-fill {
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.is-on .tl-fill {
+  opacity: 1;
+}
+
+/* The bands arrive with the text of their row (see .glide in style.css) */
+.glide:not(.is-in) ~ .tl-band {
+  opacity: 0;
+}
+
+.glide.is-in ~ .tl-band,
+.glide.is-in > .tl-band {
+  transform-origin: left;
+  animation: drawRule 1.1s var(--ease) var(--wait, 120ms) backwards;
+}
+
+.glide.is-still ~ .tl-band,
+.glide.is-still > .tl-band {
+  animation: none;
+}
+
+/* The course already had a bar and a line with the time gone by: the band and the card say the same. The line stays for
+   screen readers */
+.has-timeline .education-progress-wrapper {
+  display: none;
+}
+
+.has-timeline .education-elapsed {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* While the cursor is away from today, the rows it is not on step back */
+.has-timeline [data-from] > * {
+  transition: opacity 0.25s ease;
+}
+
+.is-scrubbing [data-from]:not(.is-on) > * {
+  opacity: 0.4;
+}
+
+.tl {
+  position: relative;
+  width: 100%;
+  margin-top: 0.9rem;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tl-rule {
+  position: relative;
+  height: 48px;
+  cursor: ew-resize;
+  touch-action: pan-y pinch-zoom;
+}
+
+.tl-rule:focus-visible {
+  outline: none;
+}
+
+/* The ring stops above the card */
+.tl-rule:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -5px -7px 6px;
+  border-radius: var(--radius-s);
+  outline: 2px dashed var(--text-color);
+}
+
+.tl-years {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tl-year {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-year > span {
+  opacity: 0.72;
+}
+
+/* The theme wave recolours the whole column when it is halfway through it: a year keeps the old colour until its own turn */
+.is-transitioning .tl-year:not([data-theme]) {
+  color: var(--tr-old-fg);
+}
+
+.tl-ticks {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+}
+
+.tl-month {
+  stroke-opacity: 0.42;
+}
+
+.tl-first {
+  stroke-opacity: 0.8;
+}
+
+.tl-today {
+  stroke-width: 2;
+}
+
+/* The card. This box waits where the card last came to rest and what is inside moves, drawn from the top of the threads */
+.tl .tl-card {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.tl-cloth {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+.tl-sheet {
+  fill: color-mix(in srgb, currentColor 9%, transparent);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.tl-cursor {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.tl-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  box-sizing: border-box;
+  padding: 0 0.75rem;
+  white-space: nowrap;
+  transform-origin: 0 50%;
+}
+
+.tl-line[hidden] {
+  display: none;
+}
+
+.tl-line b {
+  font-weight: 600;
+}
+
+.tl-line > :last-child {
+  opacity: 0.72;
+}
+
+.tl-line[data-phase] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .tl-line[data-phase]:hover > :first-child {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* Rolled up until it is first seen, when it unrolls from 2022 on */
+.tl-year > span,
+.tl-card {
+  transition: opacity 0.4s ease;
+}
+
+.is-rolled .tl-year > span,
+.is-rolled .tl-card {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-fill,
+  .tl-card,
+  .tl-year > span,
+  .has-timeline [data-from] > * {
+    transition: none;
+  }
+}

@@ -7,6 +7,15 @@
   font-display: swap;
 }
 
+:root,
+[data-theme="light"] {
+  --term-accent: #1f7a3d;
+}
+
+[data-theme="dark"] {
+  --term-accent: #6fcf8a;
+}
+
 /* A window of glass: the theme's terminal colour, slightly see-through and blurring the page behind it. Its border and
    lines are the text colour, faded. The same mixes are used for the old colours while the theme wave runs (see below) */
 .term {
@@ -101,7 +110,7 @@
 }
 
 .term-line {
-  animation: termLine 0.24s steps(4) var(--d, 0ms) backwards;
+  animation: termLine 0.24s ease-out var(--d, 0ms) backwards;
 }
 
 @keyframes termLine {
@@ -190,7 +199,7 @@
 
 /* The accent comes from the theme variable, so it follows the wave with its line */
 .term-accent {
-  color: var(--mascot-accent);
+  color: var(--term-accent);
 }
 
 .term-art {
@@ -199,9 +208,56 @@
   margin: 0.3rem 0;
 }
 
-/* Glyphs must not make their row taller, so the penguin lines up with the info */
-.term-art .ico {
-  line-height: 1;
+/* neofetch: the logo beside the info, or a smaller one above it on phones */
+.term-fetch {
+  display: flex;
+  align-items: center;
+  gap: 3ch;
+  margin: 0.4rem 0 0.6rem;
+  font-size: 0.9em;
+  line-height: 1.35;
+}
+
+.term-fetch-logo {
+  flex: none;
+  line-height: 1.2;
+}
+
+.term-fetch-logo .term-line {
+  white-space: pre;
+}
+
+.term-fetch-logo.is-small {
+  display: none;
+}
+
+.term-fetch-info {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A long value wraps under its own column */
+.term-fetch-row {
+  display: grid;
+  grid-template-columns: 11ch minmax(0, 1fr);
+}
+
+/* The song changes length once it loads, so it keeps to one line */
+.term-fetch-row.is-clipped > :last-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.term-swatches {
+  display: flex;
+  margin-top: 0.6em;
+}
+
+.term-swatch {
+  width: 3ch;
+  height: 1em;
+  background: currentColor;
 }
 
 /* The activity chart: a gap between squares and tight rows, so each day reads as its own square */
@@ -293,6 +349,22 @@ body.is-transitioning .term-wave {
 @media (max-width: 600px) {
   .term {
     height: min(380px, 60vh);
+  }
+
+  .term-fetch {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .term-fetch-logo.is-large {
+    display: none;
+  }
+
+  .term-fetch-logo.is-small {
+    display: block;
+    font-size: 0.85em;
+    line-height: 1.1;
   }
 
   /* 16px keeps iOS from zooming the page when the input gets focus */

@@ -5,6 +5,7 @@
   const info = document.getElementById("heatmapInfo");
   if (!section || !grid || !info) return;
 
+  // Smallest size of a square: the grid shows as many weeks as fit and then stretches to the column
   const CELL = 10;
   const GAP = 3;
   const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"].map((m) => tr(m));
@@ -19,7 +20,7 @@
   };
 
   function render() {
-    const room = grid.parentElement.clientWidth;
+    const room = grid.clientWidth;
     const fit = Math.max(8, Math.min(data.weeks.length, Math.floor((room + GAP) / (CELL + GAP))));
     if (fit === shown) return;
     shown = fit;
@@ -57,19 +58,18 @@
     if (e.pointerType === "touch" && !grid.contains(e.target)) info.textContent = summary;
   });
 
-  // The squares light up in a wave every time the menu comes back, not only the first time it is drawn.
-  // The class is dropped afterwards, so redrawing the grid on a resize does not replay it
-  let playTimer = 0;
-  function play() {
-    clearTimeout(playTimer);
-    grid.classList.remove("is-playing");
-    void grid.offsetWidth;
-    grid.classList.add("is-playing");
-    playTimer = setTimeout(() => grid.classList.remove("is-playing"), 1800);
-  }
-  new MutationObserver(() => {
-    if (document.body.dataset.stage === "menu" && data && !section.hidden) play();
-  }).observe(document.body, { attributes: true, attributeFilter: ["data-stage"] });
+  // The squares light up in a wave the first time the grid comes up, as the blocks around it come in. Whoever rushes past
+  // finds it lit (see settleContent in script.js). The class is dropped afterwards, so a resize does not replay the wave
+  new IntersectionObserver(
+    (entries, watcher) => {
+      if (!entries[entries.length - 1].isIntersecting) return;
+      watcher.disconnect();
+      if (grid.classList.contains("is-still")) return;
+      grid.classList.add("is-playing");
+      setTimeout(() => grid.classList.remove("is-playing"), 1800);
+    },
+    { root: document.querySelector(".scroll-wrapper"), rootMargin: "99999px 0px -105px 0px" }
+  ).observe(grid);
 
   let resizeTimer = 0;
   window.addEventListener("resize", () => {
@@ -94,7 +94,6 @@
       if (typeof widgetData !== "undefined") widgetData.heatmap = json;
       section.hidden = false;
       render();
-      if (document.body.dataset.stage === "menu") play();
     })
     .catch(() => {});
 })();

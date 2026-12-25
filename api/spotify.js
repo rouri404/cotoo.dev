@@ -53,11 +53,15 @@ export default async function handler(req, res) {
       return res.status(200).json({ is_playing: false });
     }
 
+    // Covers come in 640, 300 and 64 px; a file of his own has none
+    const covers = song.item.album?.images || [];
+    const cover = covers.find((image) => image.width <= 300) || covers[0];
+
     return res.status(200).json({
       is_playing: song.is_playing,
       title: song.item.name,
       artist: song.item.artists.map((_artist) => _artist.name).join(', '),
-      albumImageUrl: song.item.album.images[0].url,
+      albumImageUrl: cover ? cover.url : null,
       songUrl: song.item.external_urls.spotify,
       uri: song.item.uri,
       progress_ms: song.progress_ms,

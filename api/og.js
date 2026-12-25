@@ -115,7 +115,7 @@ async function renderPostOg(post, fontData) {
           justifyContent: 'center',
           alignItems: 'center',
           backgroundColor: '#121212',
-          color: '#8fbc8b',
+          color: '#e6e6e3',
           width: 1200,
           height: 630,
           fontFamily: 'Tiny5',
@@ -141,7 +141,7 @@ async function renderPostOg(post, fontData) {
                       justifyContent: 'space-between',
                       alignItems: 'center',
                       width: 1056,
-                      borderBottom: '3px solid rgba(143, 188, 139, 0.35)',
+                      borderBottom: '3px solid rgba(230, 230, 227, 0.35)',
                       paddingBottom: '20px',
                     },
                     children: [
@@ -180,7 +180,7 @@ async function renderPostOg(post, fontData) {
                             fontSize: titleSize,
                             lineHeight: 1.15,
                             marginBottom: '22px',
-                            color: '#8fbc8b',
+                            color: '#e6e6e3',
                           },
                           children: title,
                         },
@@ -208,7 +208,7 @@ async function renderPostOg(post, fontData) {
                       justifyContent: 'space-between',
                       alignItems: 'center',
                       width: 1056,
-                      borderTop: '3px solid rgba(143, 188, 139, 0.35)',
+                      borderTop: '3px solid rgba(230, 230, 227, 0.35)',
                       paddingTop: '20px',
                     },
                     children: [
@@ -222,7 +222,7 @@ async function renderPostOg(post, fontData) {
                               style: {
                                 fontSize: 22,
                                 padding: '6px 14px',
-                                border: '2px solid #8fbc8b',
+                                border: '2px solid #e6e6e3',
                               },
                               children: `#${t}`,
                             },
@@ -311,7 +311,7 @@ module.exports = async function handler(req, res) {
             justifyContent: 'center',
             alignItems: 'center',
             backgroundColor: '#121212',
-            color: '#8fbc8b',
+            color: '#e6e6e3',
             width: '100%',
             height: '100%',
             padding: '60px',
@@ -325,8 +325,8 @@ module.exports = async function handler(req, res) {
                   flexDirection: 'column',
                   width: '100%',
                   height: '100%',
-                  borderTop: '4px solid #8fbc8b',
-                  borderBottom: '4px solid #8fbc8b',
+                  borderTop: '4px solid #e6e6e3',
+                  borderBottom: '4px solid #e6e6e3',
                   padding: '40px 0',
                   justifyContent: 'center'
                 },
@@ -355,7 +355,7 @@ module.exports = async function handler(req, res) {
                   {
                     type: 'div',
                     props: {
-                      style: { display: 'flex', flexDirection: 'row', borderLeft: '4px solid #8fbc8b', paddingLeft: '20px' },
+                      style: { display: 'flex', flexDirection: 'row', borderLeft: '4px solid #e6e6e3', paddingLeft: '20px' },
                       children: [
                         {
                           type: 'div',

@@ -12,27 +12,9 @@
   } catch (_) {}
   root.setAttribute("data-theme", currentTheme);
 
-  const svgSun = `<svg viewBox="0 0 12 12" style="width:24px; height:24px; display:block;" fill="currentColor" shape-rendering="crispEdges">
-  <rect x="5" y="1" width="2" height="2" />
-  <rect x="5" y="9" width="2" height="2" />
-  <rect x="1" y="5" width="2" height="2" />
-  <rect x="9" y="5" width="2" height="2" />
-  <rect x="2" y="2" width="2" height="2" />
-  <rect x="8" y="2" width="2" height="2" />
-  <rect x="2" y="8" width="2" height="2" />
-  <rect x="8" y="8" width="2" height="2" />
-  <rect x="4" y="4" width="4" height="4" />
-</svg>`;
+  const svgSun = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>`;
 
-  const svgMoon = `<svg viewBox="0 0 12 12" style="width:24px; height:24px; display:block;" fill="currentColor" shape-rendering="crispEdges">
-  <rect x="7" y="1" width="3" height="1" />
-  <rect x="6" y="2" width="3" height="1" />
-  <rect x="5" y="3" width="4" height="1" />
-  <rect x="4" y="4" width="4" height="4" />
-  <rect x="5" y="8" width="4" height="1" />
-  <rect x="6" y="9" width="3" height="1" />
-  <rect x="7" y="10" width="3" height="1" />
-</svg>`;
+  const svgMoon = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
 
   document.addEventListener("DOMContentLoaded", function () {
     const themeToggle = document.getElementById("themeToggle");
@@ -46,12 +28,17 @@
         themeToggle.setAttribute("aria-label", currentTheme === "light" ? tr("Mudar para o tema escuro") : tr("Mudar para o tema claro"));
       }
       if (metaTheme) {
-        metaTheme.setAttribute("content", currentTheme === "dark" ? "#121212" : "#e3ecd7");
+        metaTheme.setAttribute("content", currentTheme === "dark" ? "#121212" : "#f1f1f0");
       }
     }
     updateThemeIcon();
 
     const blogBar = document.querySelector(".blog-bar");
+    if (blogBar) {
+      const markScrolled = () => blogBar.classList.toggle("is-scrolled", window.scrollY > 4);
+      window.addEventListener("scroll", markScrolled, { passive: true });
+      markScrolled();
+    }
     function updateBarHeight() {
       if (blogBar) {
         document.documentElement.style.setProperty("--bar-height", Math.ceil(blogBar.getBoundingClientRect().height) + "px");
@@ -60,7 +47,7 @@
     updateBarHeight();
     window.addEventListener("resize", updateBarHeight, { passive: true });
 
-    // 1. Theme toggle with full Bayer dither transition wave matching initial screen
+    // 1. Theme toggle with a soft wave that sweeps from the corner, as on the home page
     let isTransitioning = false;
     if (themeToggle) {
       themeToggle.addEventListener("click", function (e) {
@@ -75,9 +62,9 @@
         } catch (_) {}
         updateThemeIcon();
 
-        const newBgColor = newTheme === "dark" ? "#121212" : "#e3ecd7";
+        const newBgColor = newTheme === "dark" ? "#121212" : "#f1f1f0";
 
-        // With reduced motion the theme just switches, without the dither wave
+        // With reduced motion the theme just switches, without the wave
         if (!transCanvas || !transCtx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           root.setAttribute("data-theme", newTheme);
           isTransitioning = false;
@@ -100,7 +87,7 @@
         window.addEventListener("scroll", clipMainBelowHeader, { passive: true });
 
         const elementsToFlip = document.querySelectorAll(
-          '.blog-brand-link, .blog-nav-slash, .blog-nav-current, .crumbs, .crumbs a, .post-figure figcaption, .lang-toggle, .font-toggle, .theme-toggle, .post-header, h1, h2, h3, h4, h5, h6, p, li, .tag, .post-card, .post-card-title, .post-card-desc, .post-card-meta, .post-title, .post-desc, .post-meta, #nowUpdatedAgo, .now-live-label, .now-live-value, .now-live-sub, .now-edu-title, .now-edu-meta, .now-edu-seg, hr, blockquote, .callout, .callout-header, .callout-title, .callout-body, .callout-icon, .code-block, .mermaid-block, .mermaid-header, .mermaid-label, .mermaid-toggle, time, a, .prose :not(pre) > code, .table-wrap, table, th, td, .toc-title, .toc-list, .post-toc a, .post-search-label, .post-search-input, .post-search-empty, .mascot, .mascot-bubble, .mascot-bubble a, .mermaid-zoom-title, .mermaid-zoom-btn, .mermaid-zoom-stage, .term-title, .term-close, .term-line, .term-prompt, .term-input, .term-ghost, .rss-link'
+          '.blog-brand-link, .blog-nav-slash, .blog-nav-current, .crumbs, .crumbs a, .post-figure figcaption, .lang-toggle, .theme-toggle, .pull-cord, .post-header, h1, h2, h3, h4, h5, h6, p, li, .tag, .post-card, .post-card-title, .post-card-desc, .post-card-meta, .post-title, .post-desc, .post-meta, #nowUpdatedAgo, .now-live-label, .now-live-value, .now-live-sub, .now-edu-title, .now-edu-meta, .now-edu-seg, hr, blockquote, .callout, .callout-header, .callout-title, .callout-body, .callout-icon, .code-block, .mermaid-block, .mermaid-header, .mermaid-label, .mermaid-toggle, time, a, .prose :not(pre) > code, .table-wrap, table, th, td, .toc-title, .toc-list, .post-toc a, .post-search-label, .post-search-input, .post-search-empty, .mascot, .mascot-bubble, .mascot-bubble a, .mermaid-zoom-title, .mermaid-zoom-btn, .mermaid-zoom-stage, .term-title, .term-close, .term-line, .term-prompt, .term-input, .term-ghost, .rss-link'
         );
 
         const flips = Array.from(elementsToFlip).map((el) => {
@@ -108,7 +95,7 @@
           const cx = rect.left + rect.width / 2;
           const cy = rect.top + rect.height / 2;
           const d = Math.sqrt((window.innerWidth - cx) ** 2 + cy ** 2);
-          return { el, d, lag: 1 / 3, flipped: false };
+          return { el, d, lag: 0.5, flipped: false };
         });
 
         // Visible code lines hold the old theme until the wave reaches them, or the block would recolor all at once
@@ -119,12 +106,12 @@
           el.setAttribute("data-theme", oldTheme);
           const cx = rect.left + rect.width / 2;
           const cy = rect.top + rect.height / 2;
-          flips.push({ el, d: Math.sqrt((window.innerWidth - cx) ** 2 + cy ** 2), lag: 1 / 3, flipped: false });
+          flips.push({ el, d: Math.sqrt((window.innerWidth - cx) ** 2 + cy ** 2), lag: 0.5, flipped: false });
         });
 
         // Split header text into letters so each one flips as the wave reaches it
         const splitEls = [];
-        document.querySelectorAll(".blog-brand-link, .blog-nav-slash, .blog-nav-current, .lang-toggle, .font-toggle").forEach((el) => {
+        document.querySelectorAll(".blog-brand-link, .blog-nav-slash, .blog-nav-current, .lang-toggle").forEach((el) => {
           if (el.children.length) return;
           const text = el.textContent;
           el.textContent = "";
@@ -148,40 +135,31 @@
         const headerMid = blogBar ? blogBar.getBoundingClientRect().height / 2 : 29;
         const gridOffsetY = ((headerMid - size / 2) % size) - size;
 
-        const bayer = [
-          [0, 8, 2, 10],
-          [12, 4, 14, 6],
-          [3, 11, 1, 9],
-          [15, 7, 13, 5],
-        ];
         const ditherBand = 12;
         const duration = 800;
         let startTime = null;
-        const targetTextColor = newTheme === "dark" ? "#8fbc8b" : "#1c2e1c";
-        const newTermBg = newTheme === "dark" ? "#0b140b" : "#d3e1c4";
-        const targetRuleColor = newTheme === "dark" ? "rgba(143, 188, 139, 0.3)" : "rgba(28, 46, 28, 0.3)";
+        const targetTextColor = newTheme === "dark" ? "#e6e6e3" : "#1c1c1d";
+        const newTermBg = newTheme === "dark" ? "#0b0b0c" : "#e4e4e2";
+        const targetRuleColor = newTheme === "dark" ? "rgba(230, 230, 227, 0.3)" : "rgba(28, 28, 29, 0.3)";
         // Sticky headings paint their background from these (see blog.css), so it follows the wave
         const stickies = Array.from(document.querySelectorAll(".post-section > h2, .post-subsection > h3, .mermaid-zoom"));
-        root.style.setProperty("--tr-old-bg", newTheme === "dark" ? "#e3ecd7" : "#121212");
+        root.style.setProperty("--tr-old-bg", newTheme === "dark" ? "#f1f1f0" : "#121212");
         root.style.setProperty("--tr-new-bg", newBgColor);
-        root.style.setProperty("--tr-old-term-bg", newTheme === "dark" ? "#d3e1c4" : "#0b140b");
-        root.style.setProperty("--tr-old-fg", newTheme === "dark" ? "#1c2e1c" : "#8fbc8b");
+        root.style.setProperty("--tr-old-term-bg", newTheme === "dark" ? "#e4e4e2" : "#0b0b0c");
+        root.style.setProperty("--tr-old-fg", newTheme === "dark" ? "#1c1c1d" : "#e6e6e3");
         root.style.setProperty("--tr-new-fg", targetTextColor);
+        root.style.setProperty("--tr-old-rule", newTheme === "dark" ? "rgba(28, 28, 29, 0.3)" : "rgba(230, 230, 227, 0.3)");
+        root.style.setProperty("--tr-new-rule", targetRuleColor);
         // The reading progress bar spans the header, so it is split where the wave crosses it instead of flipping whole
         const progressBar = document.querySelector(".reading-progress");
-        root.style.setProperty("--tr-old-progress", newTheme === "dark" ? "#2d7a2d" : "#b9e4b4");
-        root.style.setProperty("--tr-new-progress", newTheme === "dark" ? "#b9e4b4" : "#2d7a2d");
+        root.style.setProperty("--tr-old-progress", newTheme === "dark" ? "#1f7a3d" : "#6fcf8a");
+        root.style.setProperty("--tr-new-progress", newTheme === "dark" ? "#6fcf8a" : "#1f7a3d");
         const barHeight = blogBar ? Math.round(blogBar.getBoundingClientRect().height) : 58;
-        const borderTop = barHeight - 2;
+        const borderTop = barHeight - 1;
         const borderBottom = barHeight;
 
-        // A letter flips exactly when the dither paints the cell under it
-        function letterReached(flip, waveR) {
-          const gx = Math.floor(flip.cx / size);
-          const gy = Math.floor((flip.cy - gridOffsetY) / size);
-          const threshold = (waveR - Math.sqrt((cols - gx) ** 2 + gy ** 2)) / ditherBand;
-          return threshold > 0 && (threshold >= 1.0 || threshold > bayer[gy % 4][gx % 4] / 16);
-        }
+        // A letter flips when the middle of the wave's soft edge gets to it
+        const letterReached = (flip, waveR) => waveR - ditherBand / 2 > Math.hypot(cols * size - flip.cx, flip.cy - gridOffsetY) / size;
 
         function animateSweep(timestamp) {
           if (!startTime) startTime = timestamp;
@@ -191,36 +169,21 @@
 
           transCtx.clearRect(0, 0, transCanvas.width, transCanvas.height);
 
-          for (let x = 0; x < cols; x++) {
-            for (let y = 0; y < rows; y++) {
-              const cols_dist = cols - x;
-              const d = Math.sqrt(cols_dist * cols_dist + y * y);
-              const threshold = (waveR - d) / ditherBand;
-
-              if (threshold > 0) {
-                const b = bayer[y % 4][x % 4] / 16;
-                if (threshold >= 1.0 || threshold > b) {
-                  const rx = x * size - 0.5;
-                  const ry = y * size + gridOffsetY - 0.5;
-                  const rw = size + 1;
-                  const rh = size + 1;
-
-                  // 1. Draw new background square
-                  transCtx.fillStyle = newBgColor;
-                  transCtx.fillRect(rx, ry, rw, rh);
-
-                  // 2. Draw new theme bottom border line inside this flipped pixel if it crosses the header bottom
-                  if (borderBottom >= ry && borderTop <= ry + rh) {
-                    transCtx.fillStyle = targetRuleColor;
-                    transCtx.fillRect(rx, borderTop, rw, 2);
-                  }
-                }
-              }
-            }
+          // The new background spreads as a circle with a short soft edge, and the header's rule is redrawn over it the same way
+          if (waveR > ditherBand * 0.4) {
+            const paint = (solid, clear, y, h) => {
+              const wave = transCtx.createRadialGradient(cols * size, gridOffsetY, Math.max(0, waveR - ditherBand * 0.6) * size, cols * size, gridOffsetY, (waveR - ditherBand * 0.4) * size);
+              wave.addColorStop(0, solid);
+              wave.addColorStop(1, clear);
+              transCtx.fillStyle = wave;
+              transCtx.fillRect(0, y, transCanvas.width, h);
+            };
+            paint(newBgColor, newBgColor + "00", 0, transCanvas.height);
+            if (blogBar && blogBar.classList.contains("is-scrolled")) paint(targetRuleColor, targetRuleColor.replace("0.3", "0"), borderTop, borderBottom - borderTop);
           }
 
           if (window.paintTermWave) {
-            window.paintTermWave({ size, cols, ditherBand, waveR, bayer, offsetY: gridOffsetY, bg: newTermBg, fg: targetTextColor });
+            window.paintTermWave({ size, cols, ditherBand, waveR, offsetY: gridOffsetY, bg: newTermBg, fg: targetTextColor });
           }
 
           const sweptR = Math.max(0, waveR - ditherBand * 0.5) * size;
@@ -243,9 +206,9 @@
               if (!flip.el.matches('.callout, .callout-header, .callout-title, .callout-icon, .post-toc a')) {
                 flip.el.style.color = targetTextColor;
               }
-              if (flip.el.matches('.post-header, h2, .post-subsection > h3, .post-search-input, hr, .code-block, .code-header, .mermaid-block, .mermaid-header, blockquote, .table-wrap, table, th, td')) {
+              if (flip.el.matches('.post-header, .post-card, h2, .post-subsection > h3, .post-search-input, hr, .code-block, .code-header, .mermaid-block, .mermaid-header, blockquote, .table-wrap, table, th, td, .tag, .rss-link, .mermaid-zoom-stage')) {
                 flip.el.style.borderColor = targetRuleColor;
-              } else if (flip.el.matches('.tag, .post-card, .mascot-bubble, .rss-link')) {
+              } else if (flip.el.matches('.mascot-bubble')) {
                 flip.el.style.borderColor = targetTextColor;
               }
               flip.flipped = true;
@@ -266,6 +229,8 @@
             root.style.removeProperty("--tr-old-term-bg");
             root.style.removeProperty("--tr-old-fg");
             root.style.removeProperty("--tr-new-fg");
+            root.style.removeProperty("--tr-old-rule");
+            root.style.removeProperty("--tr-new-rule");
             root.style.removeProperty("--tr-old-progress");
             root.style.removeProperty("--tr-new-progress");
             if (progressBar) progressBar.style.removeProperty("--wave-split");
@@ -287,44 +252,6 @@
         }
 
         requestAnimationFrame(animateSweep);
-      });
-    }
-
-    // 2. Font mode toggle ("Aa": reading font, the default rendered by the server, vs Tiny5 pixel font)
-    const fontToggle = document.getElementById("fontToggle");
-
-    function updateFontBtn() {
-      const isReading = document.body.classList.contains("reading-mode");
-      if (fontToggle) {
-        fontToggle.textContent = "Aa";
-        fontToggle.title = isReading ? tr("Mudar para fonte pixel") : tr("Mudar para modo de leitura");
-        fontToggle.setAttribute("aria-label", fontToggle.title);
-      }
-    }
-
-    try {
-      if (localStorage.getItem("blog_font") === "pixel") {
-        document.body.classList.remove("reading-mode");
-      }
-    } catch (_) {}
-    updateFontBtn();
-
-    if (fontToggle) {
-      function toggleFontMode() {
-        document.body.classList.toggle("reading-mode");
-        const isReading = document.body.classList.contains("reading-mode");
-        try {
-          localStorage.setItem("blog_font", isReading ? "reading" : "pixel");
-        } catch (_) {}
-        updateFontBtn();
-      }
-
-      fontToggle.addEventListener("click", toggleFontMode);
-      fontToggle.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          toggleFontMode();
-        }
       });
     }
 
@@ -405,7 +332,7 @@
         .then(() => {
           btn.classList.add("copied");
           const span = btn.querySelector(".copy-text");
-          if (span) span.textContent = tr("copiado!");
+          if (span) span.textContent = tr("copiado");
           setTimeout(() => {
             btn.classList.remove("copied");
             if (span) span.textContent = tr("copiar");

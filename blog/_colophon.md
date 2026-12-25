@@ -12,8 +12,8 @@ date: 2026-10-20
 
 ## O visual
 
-- **Fontes:** Tiny5, uma fonte em pixel, e a Agave Nerd Font no terminal. As duas são servidas pelo próprio site, em subsets pequenos.
-- **Troca de tema:** o botão de tema dispara uma onda de dither (uma matriz de Bayer 4×4 num `<canvas>`) que sai do canto superior direito. Cada elemento troca de cor no instante em que a onda passa por ele, e não todos de uma vez.
+- **Fontes:** Familjen Grotesk no site e Agave Nerd Font no terminal. As duas são servidas pelo próprio site, em subsets pequenos.
+- **Troca de tema:** a cordinha de tema dispara uma onda de borda suave, desenhada num `<canvas>`, que sai do canto superior direito. Cada elemento troca de cor no instante em que a onda passa por ele, e não todos de uma vez.
 - **Hover dos projetos:** as letras de cada nome giram em 3D uma depois da outra e voltam na ordem contrária quando o mouse sai.
 
 ## O Tux

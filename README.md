@@ -1,6 +1,9 @@
 <div align="center">
   <a href="https://cotoo.dev">
-    <img src="assets/img/header.svg" alt="cotoo.dev" width="464">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/img/header-dark.png">
+      <img src="assets/img/header-light.png" alt="Gabriel Couto, cotoo.dev" width="464">
+    </picture>
   </a>
 </div>
 

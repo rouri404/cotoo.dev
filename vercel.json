@@ -14,6 +14,7 @@
     }
   },
   "headers": [
+    { "source": "/v1/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
     { "source": "/assets/fonts/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }] },
     { "source": "/assets/models/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
     { "source": "/assets/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] }
@@ -22,6 +23,10 @@
     { "source": "/blog/:file([^/]+)\\.md", "destination": "/blog/:file/", "permanent": false }
   ],
   "rewrites": [
+    { "source": "/v1", "destination": "/v1/index.html" },
+    { "source": "/v1/", "destination": "/v1/index.html" },
+    { "source": "/v1/en", "destination": "/v1/en/index.html" },
+    { "source": "/v1/en/", "destination": "/v1/en/index.html" },
     { "source": "/en", "destination": "/api/en" },
     { "source": "/en/", "destination": "/api/en" },
     { "source": "/en/now", "destination": "/api/blog?page=now&lang=en" },

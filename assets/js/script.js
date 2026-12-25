@@ -9,50 +9,8 @@ console.log(
   "vamo lá bate um papo \n" +
   "quem sabe sou o novo linus :p \n" +
   "https://linkedin.com/in/gabricouto",
-  "color: #8FBC8B; font-size: 14px; font-weight: bold; font-family: monospace;"
+  "color: #e6e6e3; font-size: 14px; font-weight: bold; font-family: monospace;"
 );
-
-const canvas = document.getElementById("pixel-trail");
-const ctx = canvas.getContext("2d");
-const FADE_DURATION = 500;
-let pixelSize = 24;
-const activePixels = new Map();
-let trailRaf = 0;
-
-function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  pixelSize = window.innerWidth < 768 ? 16 : 24;
-}
-
-function draw(now) {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = trailTheme === "dark" ? "#8FBC8B" : "#1C2E1C";
-  for (const [key, startTime] of activePixels) {
-    const elapsed = now - startTime;
-    if (elapsed >= FADE_DURATION) {
-      activePixels.delete(key);
-    } else {
-      const opacity = 1 - elapsed / FADE_DURATION;
-      const [col, row] = key.split(",").map(Number);
-      ctx.globalAlpha = opacity;
-      ctx.fillRect(col * pixelSize, row * pixelSize, pixelSize, pixelSize);
-    }
-  }
-  ctx.globalAlpha = 1;
-  trailRaf = activePixels.size > 0 ? requestAnimationFrame(draw) : 0;
-}
-
-function handlePointerMove(e) {
-  if (e.pointerType === "touch") return;
-  // No trail over the terminal (or while dragging it): the squares would be left behind as the window moves
-  if (e.target.closest && e.target.closest(".term")) return;
-  const col = Math.floor(e.clientX / pixelSize);
-  const row = Math.floor(e.clientY / pixelSize);
-  const key = `${col},${row}`;
-  activePixels.set(key, performance.now());
-  if (!trailRaf) trailRaf = requestAnimationFrame(draw);
-}
 
 const heroStage = document.getElementById("stage-hero");
 const menuStage = document.getElementById("stage-menu");
@@ -98,35 +56,255 @@ const widgetData = { github: null, visits: null, spotify: null, status: null, he
   });
 })();
 
-function goToMenu() {
-  if (document.body.dataset.stage === "menu") return;
-  document.body.dataset.stage = "menu";
+// The opening and the content are two screens, and one push takes the page from one to the other: a notch of the wheel, a
+// swipe, a key or a click. In the content the page scrolls like any other, and going back takes a new push up from its top.
+// Without scripts it is all one long page
+const scroller = document.querySelector(".scroll-wrapper");
+const navName = document.getElementById("navName");
+const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+// How far below its place the content waits, just under the opening
+let runway = 1;
+// Which of the two has the screen, or is about to, and the way there while it lasts
+let inside = false;
+let trip = null;
+let moves = [];
+let landedAt = -1e9;
+
+// How far down the page is, counted from the opening
+const pageAt = (now = document.timeline.currentTime) => (trip ? trip.at(now) : inside ? runway + scroller.scrollTop : 0);
+
+function setStage(stage) {
+  if (document.body.dataset.stage === stage) return;
+  document.body.dataset.stage = stage;
   // Only the resumed menu skips its entry animations
   if (!document.documentElement.classList.contains("lang-swap")) document.documentElement.classList.remove("lang-resume");
-  heroStage.classList.remove("active");
-  menuStage.classList.add("active");
-  const wrapper = document.querySelector(".scroll-wrapper");
-  if (wrapper) {
-    wrapper.scrollTop = 0;
-    // Arrows, PageDown and Space scroll whatever has the focus
-    wrapper.tabIndex = -1;
-    wrapper.style.outline = "none";
-    wrapper.focus({ preventScroll: true });
+  navName.tabIndex = stage === "menu" ? 0 : -1;
+}
+
+function measureOpening() {
+  runway = heroStage.offsetHeight - 88;
+  scroller.style.setProperty("--runway", runway + "px");
+}
+
+// A way from one point of the page to another, which starts at a given speed (px/ms) and ends at rest
+function route(from, speed, to, ms) {
+  const start = document.timeline.currentTime;
+  const d = to - from;
+  const v = speed * ms;
+  const share = (now) => Math.max(0, Math.min(1, (now - start) / ms));
+  const at = (now) => {
+    const t = share(now);
+    return from + v * t + t * t * t * (10 * d - 6 * v + t * (8 * v - 15 * d + t * (6 * d - 3 * v)));
+  };
+  const speedAt = (now) => {
+    const t = share(now);
+    return (v + t * t * (30 * d - 18 * v + t * (32 * v - 60 * d + t * (30 * d - 15 * v)))) / ms;
+  };
+  // Takes an element along, moved by the browser itself: "look" is its style with the page at a given point
+  const play = (el, look) => {
+    const steps = Math.ceil(ms / 16);
+    const move = el.animate(Array.from({ length: steps + 1 }, (_, i) => look(at(start + (ms * i) / steps))), { duration: ms, fill: "both" });
+    move.startTime = start;
+    return move;
+  };
+  return { to, at, speedAt, play };
+}
+
+// The whole passage, to the content (true) or to the opening (false), from wherever the page is: called again halfway, it
+// turns round with the speed it has. The rest follows from here: the stage brings the header (style.css), and "inside"
+// sends Tux off or calls him back (mascot.js). "direct" goes straight to the end
+function pass(to, direct = calmMotion.matches) {
+  if (to === inside && !(direct && trip)) return;
+  const from = pageAt();
+  const goal = to ? runway : 0;
+  const far = Math.abs(goal - from) / runway;
+  const whole = Math.max(760, Math.min(960, runway * 1.12));
+  inside = to;
+  setStage(to ? "menu" : "hero");
+  if (to) settleContent(direct);
+  // What goes out of the screen must not keep the focus
+  if (!to && (document.activeElement === navName || scroller.contains(document.activeElement))) scroller.focus({ preventScroll: true });
+  if (direct) return land();
+  go(from, goal, whole * (trip ? 0.4 + 0.4 * far : Math.min(1.3, 1 + Math.log2(Math.max(1, far)) / 6)));
+}
+
+// Sets out from one point of the page to another, with the speed it has or, from rest, with that of the push. On the way it
+// is not the scroll that moves the page but its blocks, so nothing else can move it at the same time
+function go(from, to, ms) {
+  trip = route(from, trip ? trip.speedAt(document.timeline.currentTime) : (0.55 * (to - from)) / ms, to, ms);
+  scroller.classList.add("is-held");
+  scroller.scrollTop = lastTop = 0;
+  const before = moves;
+  moves = [...scroller.children].map((el) => trip.play(el, (p) => ({ translate: `0 ${(el === heroStage ? 0 : runway) - p}px` })));
+  // The stack goes down beside the projects as when they scroll
+  const stack = document.getElementById("techList").closest(".menu-col");
+  if (getComputedStyle(stack).position === "sticky") {
+    const room = Math.max(0, stack.parentElement.getBoundingClientRect().height - stack.getBoundingClientRect().height);
+    moves.push(trip.play(stack, (p) => ({ translate: `0 ${Math.max(0, Math.min(room, p - runway))}px` })));
+  }
+  moves[0].onfinish = land;
+  before.forEach((move) => move.cancel());
+  listen();
+}
+
+// The end of the way: the styles of the stage hold what the moves left there
+function land() {
+  const top = trip && inside ? trip.to - runway : 0;
+  trip = null;
+  moves.forEach((move) => move.cancel());
+  moves = [];
+  scroller.classList.toggle("is-held", !inside);
+  scroller.scrollTop = lastTop = top;
+  landedAt = performance.now();
+  arrivedAt = climbedAt = -1e9;
+  listen();
+}
+
+// Straight to some point of the content, or to something in it, for the keyboard and for links
+function jump(to) {
+  pass(true, true);
+  if (typeof to === "number") scroller.scrollTop = to;
+  else to.scrollIntoView({ block: "nearest", behavior: "instant" });
+  settleContent(true);
+}
+
+// One gesture, one passage. What comes without a pause is the same gesture, be it a few notches or the inertia of a
+// trackpad, unless it turns back or clearly gathers speed again. "level" is its size lately, over some 400 ms
+const PAUSE = 180;
+const gesture = { at: -1e9, dir: 0, level: 0, sum: 0, push: 0, fromTop: false, spent: false };
+// Going back takes a short rest at the top of the content first: a push that comes before that is still part of the climb.
+// Whoever keeps pushing up there goes back all the same, without having to stop
+const REST = 300;
+const INSIST = 500;
+const INSIST_PX = 180;
+// The content is let to arrive before a new push scrolls it
+const SETTLE = 250;
+let arrivedAt = -1e9;
+let climbedAt = -1e9;
+let lastTop = 0;
+const rested = (now = performance.now()) => now - climbedAt > REST || now - arrivedAt > INSIST;
+// The wheel that brings the page to the top is told before the scroll is, and it is not yet a push from there
+const atTop = () => inside && !trip && scroller.scrollTop <= 0 && lastTop <= 0;
+const zoomed = () => !!window.visualViewport && visualViewport.scale > 1.01;
+
+function onWheel(e) {
+  if (e.ctrlKey || zoomed() || modalIsOpen() || e.target.closest(".term")) return;
+  const delta = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? scroller.clientHeight : 1);
+  if (!delta || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const hold = () => blocking && e.cancelable && e.preventDefault();
+  const g = gesture;
+  const now = performance.now();
+  const gap = now - g.at;
+  const dir = Math.sign(delta);
+  const size = Math.abs(delta);
+  const top = atTop();
+  const fresh = gap > PAUSE || dir !== g.dir || size > g.level * 1.8 + 8;
+  if (fresh) Object.assign(g, { dir, level: size, sum: 0, push: 0, spent: false, fromTop: top && dir < 0 && rested(now) });
+  else g.level += (size - g.level) * (1 - Math.exp(-gap / 400));
+  g.at = now;
+  g.sum += size;
+
+  if (trip || !inside) {
+    hold();
+    if (dir > 0 === inside) g.spent = true;
+    // Turning back halfway takes more than a tremor
+    else if (!g.spent && g.sum >= (trip ? 12 : 4)) {
+      g.spent = true;
+      pass(!inside);
+    }
+  } else if (dir > 0 && (now - landedAt < SETTLE || g.spent) && (now - landedAt < 350 || (now - landedAt < 2500 && (size < 4 || size < g.level * 0.85)))) {
+    // What is left of the push that brought the page here, or one more notch right behind it, does not take it past the
+    // projects: their title is still arriving
+    g.spent = true;
+    hold();
+  } else if (dir < 0 && top) {
+    // The inertia of a trackpad fading out is no push
+    if (!g.fromTop && size >= g.level * 0.85) {
+      climbedAt = now;
+      g.push += size;
+    }
+    const insists = now - arrivedAt > INSIST && g.push >= INSIST_PX;
+    if (!(g.fromTop || insists) || g.spent || g.sum < 4) return;
+    g.spent = true;
+    hold();
+    pass(false);
+  } else {
+    if (dir > 0) g.spent = false;
+    if (!scroller.contains(e.target)) glideOn(delta);
   }
 }
 
-function goToHero() {
-  if (document.body.dataset.stage === "hero") return;
-  document.body.dataset.stage = "hero";
-  document.documentElement.classList.remove("lang-resume");
-  menuStage.classList.remove("active");
-  heroStage.classList.add("active");
+// One finger, one passage too. One that starts on Tux drags him, and the header is not a place to swipe from
+let finger = null;
+window.addEventListener("touchstart", (e) => {
+  if (e.touches.length > 1 || zoomed() || modalIsOpen() || e.target.closest(".term, .top-nav, .mascot-box")) return (finger = null);
+  if (trip && Math.abs(trip.to - pageAt()) < 16) land();
+  finger = { x: e.touches[0].clientX, y: e.touches[0].clientY, spent: !!trip, fromTop: atTop() && rested() };
+}, { passive: true });
+
+for (const type of ["touchend", "touchcancel"]) {
+  window.addEventListener(type, () => {
+    if (finger && !finger.spent && !finger.fromTop && atTop()) climbedAt = performance.now();
+    finger = null;
+  }, { passive: true });
 }
 
-window.addEventListener("resize", resize);
+function onTouchMove(e) {
+  const f = finger;
+  if (!f || e.touches.length > 1) return (finger = null);
+  const { clientX, clientY } = e.touches[0];
+  // The finger goes up and the page down
+  const up = f.y - clientY;
+  const on = up > 0 === inside;
+  if (!f.spent) {
+    // In the content the finger scrolls the page, unless it pulls down from the very top
+    if (inside && !f.fromTop) return;
+    if (inside && up > 0) return (finger = null);
+    if (Math.hypot(clientX - f.x, up) > 8 && Math.abs(clientX - f.x) > Math.abs(up)) return (finger = null);
+  }
+  // Pulling down on the opening is still the browser's, which reloads the page with it
+  if (blocking && e.cancelable && (f.spent || !on)) e.preventDefault();
+  // The way back is counted from as far as the finger went
+  if (on) f.y = clientY;
+  else if (Math.abs(up) >= (f.spent ? 28 : 8)) {
+    f.spent = true;
+    f.y = clientY;
+    pass(!inside);
+  }
+}
 
-window.addEventListener("pointermove", handlePointerMove);
+// Only near the passage do they have to wait for the script: further down the scroll is the browser's alone
+let blocking = null;
+function listen() {
+  const want = !inside || !!trip || scroller.scrollTop <= 0 || performance.now() - landedAt < 2500;
+  if (want === blocking) return;
+  blocking = want;
+  for (const [type, react] of [["wheel", onWheel], ["touchmove", onTouchMove]]) {
+    window.removeEventListener(type, react);
+    window.addEventListener(type, react, { passive: !want });
+  }
+}
+
+scroller.addEventListener("scroll", () => {
+  const top = scroller.scrollTop;
+  if (inside && !trip && top <= 0 && lastTop > 0) arrivedAt = climbedAt = performance.now();
+  lastTop = top;
+  // Something else went to the content by itself, such as the search of the browser
+  if (!inside && !trip && top > 1) jump(Math.max(0, top - runway));
+  listen();
+}, { passive: true });
+
+// Tab goes on to the content, below the opening
+scroller.addEventListener("focusin", (e) => {
+  if ((trip || !inside) && e.target !== scroller && e.target.matches(":focus-visible")) jump(e.target);
+});
+
+scroller.tabIndex = -1;
+navName.addEventListener("click", () => pass(false));
+
 window.addEventListener("click", (e) => {
+  // The second click of a double one on the name in the header would turn the page round
+  if (e.detail > 1) return;
   const sel = window.getSelection ? window.getSelection().toString() : "";
   if (sel && sel.trim().length > 0) return;
 
@@ -135,49 +313,118 @@ window.addEventListener("click", (e) => {
   }
 
   // Only forward: a stray click or tap in the menu must not throw the reader back
-  if (document.body.dataset.stage === "hero") goToMenu();
+  pass(true);
 });
 
-// Touch has no wheel: swipe up to leave the hero, swipe down at the top of the menu to go back
-let swipe = null;
-window.addEventListener(
-  "touchstart",
-  (e) => {
-    const wrapper = document.querySelector(".scroll-wrapper");
-    const busy = e.touches.length > 1 || modalIsOpen() || e.target.closest(".mascot-box, .term, .modal-overlay, .spotify-widget");
-    swipe = busy ? null : { y: e.touches[0].clientY, atTop: !wrapper || wrapper.scrollTop <= 0 };
-  },
-  { passive: true },
-);
-window.addEventListener(
-  "touchend",
-  (e) => {
-    if (!swipe) return;
-    const dy = e.changedTouches[0].clientY - swipe.y;
-    if (document.body.dataset.stage === "menu") {
-      if (dy > 80 && swipe.atTop) goToHero();
-    } else if (dy < -50) goToMenu();
-    swipe = null;
-  },
-  { passive: true },
-);
+// Tux and the header sit over the page, so the wheel would do nothing on them. The notches of a mouse are eased, as the
+// browser eases its own over the page; the small steps of a trackpad already are
+let glide = null;
 
-window.addEventListener(
-  "wheel",
-  (e) => {
-    if (modalIsOpen()) return;
-    const stage = document.body.dataset.stage || "hero";
-    if (stage === "hero") {
-      if (e.deltaY > 20) goToMenu();
-    } else if (stage === "menu") {
-      const wrapper = document.querySelector(".scroll-wrapper");
-      if (wrapper && e.deltaY < -20 && wrapper.scrollTop <= 0) {
-        goToHero();
+function glideOn(delta) {
+  if (Math.abs(delta) < 50 || calmMotion.matches) {
+    glide = null;
+    return scroller.scrollBy({ top: delta, behavior: "instant" });
+  }
+  const idle = !glide;
+  const at = glide ? glide.at : scroller.scrollTop;
+  const to = (glide ? glide.to : at) + delta;
+  glide = { at, to: Math.max(0, Math.min(scroller.scrollHeight - scroller.clientHeight, to)), last: performance.now() };
+  if (idle) requestAnimationFrame(glideStep);
+}
+
+function glideStep(now) {
+  const g = glide;
+  // Anything else that moves the page stops it
+  if (!g || trip || Math.abs(scroller.scrollTop - g.at) > 2) return (glide = null);
+  g.at += (g.to - g.at) * (1 - Math.exp(-Math.max(0, Math.min(50, now - g.last)) / 55));
+  g.last = now;
+  if (Math.abs(g.to - g.at) < 0.5) g.at = g.to;
+  scroller.scrollTop = g.at;
+  if (g.at === g.to) glide = null;
+  else requestAnimationFrame(glideStep);
+}
+
+for (const type of ["wheel", "pointerdown", "keydown"]) {
+  window.addEventListener(type, (e) => { if (type !== "wheel" || scroller.contains(e.target)) glide = null; }, { passive: true, capture: true });
+}
+
+// The blocks of the content come in once each (see .glide in style.css): those of the first screen with the passage, the
+// others as they come up past the fade at the bottom. Whoever rushes or jumps down the page finds them in place
+const settleContent = (() => {
+  if (calmMotion.matches || !("IntersectionObserver" in window)) return () => {};
+  // From the bottom of the screen to where a block shows up, as it comes out of the fade there
+  const RISE = 105;
+  // A project comes in as a whole, with its text and its tags. Each block goes by its first line
+  const blocks = new Map();
+  for (const line of scroller.querySelectorAll(".eyebrow, .projects .name, .projects .desc, .project-proof, .project-meta, .projects-toggle, .education-card, .blog-more-wrap, .heatmap, .heatmap-info, .contact-email, .contact-expandable")) {
+    line.classList.add("glide");
+    const lead = line.closest("li") || line;
+    if (!blocks.has(lead)) blocks.set(lead, []);
+    blocks.get(lead).push(line);
+  }
+
+  // How fast the page has been going lately, in px/ms. One notch of the wheel after another stays under RUSH, a flick does not
+  const RUSH = 1.6;
+  let pace = 0;
+  let last = { at: 0, top: 0 };
+  scroller.addEventListener("scroll", () => {
+    const at = performance.now();
+    const top = scroller.scrollTop;
+    const dt = Math.max(1, at - last.at);
+    pace += (Math.abs(top - last.top) / dt - pace) * (1 - Math.exp(-dt / 120));
+    last = { at, top };
+  }, { passive: true });
+
+  // When the next block of each column may start: those that come up together follow one another, from top to bottom
+  const next = [0, 0];
+  function bring(leads, still, after = 0) {
+    const now = performance.now();
+    for (const { lead, box } of leads.sort((a, b) => a.box.top - b.box.top)) {
+      const col = box.left > scroller.clientWidth / 2 ? 1 : 0;
+      const wait = still ? 0 : Math.max(after, Math.min(400, next[col] - now));
+      next[col] = now + wait + 65;
+      lead.style.setProperty("--wait", Math.round(wait) + "ms");
+      for (const line of blocks.get(lead)) {
+        line.classList.toggle("is-still", still);
+        line.classList.add("is-in");
       }
+      blocks.delete(lead);
+      watcher.unobserve(lead);
     }
-  },
-  { passive: true },
-);
+  }
+
+  // The area goes far above the screen, so that a jump over many blocks counts for all of them
+  const watcher = new IntersectionObserver((entries) => {
+    if (!inside) return;
+    const rush = pace > RUSH && !trip;
+    if (rush) for (const line of scroller.querySelectorAll(".glide.is-in")) line.classList.add("is-still");
+    bring(entries.filter((e) => e.isIntersecting && blocks.has(e.target)).map((e) => ({ lead: e.target, box: e.boundingClientRect })), rush);
+  }, { root: scroller, rootMargin: `99999px 0px -${RISE}px 0px` });
+  for (const lead of blocks.keys()) watcher.observe(lead);
+
+  // Those that will be on the screen when the page stops, already in place when it goes "direct"
+  return (direct) => {
+    const rise = trip ? runway - pageAt() : 0;
+    const first = [...blocks.keys()].map((lead) => ({ lead, box: lead.getBoundingClientRect() })).filter(({ box }) => box.height > 0 && box.top - rise <= scroller.clientHeight - RISE);
+    bring(first, direct, 110);
+  };
+})();
+
+setStage("hero");
+measureOpening();
+land();
+window.addEventListener("resize", () => {
+  const was = runway;
+  measureOpening();
+  if (trip && runway !== was) pass(inside, true);
+});
+// A link to something in the content opens it there
+function followHash() {
+  const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (target && scroller.contains(target) && !heroStage.contains(target)) jump(target);
+}
+window.addEventListener("hashchange", followHash);
+followHash();
 
 let _ks = "";
 
@@ -230,16 +477,25 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (["Enter", " ", "ArrowDown", "PageDown"].includes(e.key)) {
-    // The key that leaves the hero must not also scroll the menu it opens
-    if (document.body.dataset.stage !== "menu" && document.activeElement === document.body) e.preventDefault();
-    goToMenu();
-  }
-  // Going back only from the top, so the same keys can scroll the menu up
-  const scroller = document.querySelector(".scroll-wrapper");
-  if (["Escape", "ArrowUp", "PageUp"].includes(e.key) && (!scroller || scroller.scrollTop <= 0)) {
-    if (scroller) scroller.blur();
-    goToHero();
+  // The keys that scroll, with the way they go. Enter and Space belong first to whatever has the focus
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  const free = [document.body, scroller].includes(document.activeElement);
+  const way = [" ", "Enter"].includes(e.key) ? (free ? (e.shiftKey ? -1 : 1) : 0) : { ArrowDown: 1, PageDown: 1, End: 1, ArrowUp: -1, PageUp: -1, Home: -1, Escape: -1 }[e.key];
+  if (!way) return;
+  // They scroll whatever has the focus
+  if (document.activeElement === document.body) scroller.focus({ preventScroll: true });
+  if (e.key === "End" && !inside) {
+    e.preventDefault();
+    jump(scroller.scrollHeight);
+  } else if (trip || !inside) {
+    e.preventDefault();
+    if (way > 0 !== inside) pass(!inside);
+  } else if (e.repeat && performance.now() - landedAt < 350) e.preventDefault();
+  // Going back only from the top of the content, and not with a key held down or tapped on the way up
+  else if (way < 0 && atTop() && !e.repeat) {
+    if (!["Escape", "Home"].includes(e.key) && !rested()) return (climbedAt = performance.now());
+    e.preventDefault();
+    pass(false);
   }
 });
 
@@ -254,37 +510,7 @@ shotViewer.appendChild(document.createElement("img")).alt = "";
 shotViewer.addEventListener("click", () => shotViewer.classList.remove("active"));
 document.body.appendChild(shotViewer);
 
-// "Aa" in each modal swaps the pixel font for a reading font; the choice is shared with the blog's toggle
-function syncFontButtons() {
-  const reading = document.body.classList.contains("reading-mode");
-  document.querySelectorAll(".modal-font").forEach((btn) => {
-    btn.title = reading ? tr("Mudar para fonte pixel") : tr("Mudar para modo de leitura");
-    btn.setAttribute("aria-label", btn.title);
-    btn.setAttribute("aria-pressed", String(reading));
-  });
-}
-// Reading is the default, as in the blog
-let savedFont = null;
-try {
-  savedFont = localStorage.getItem("blog_font");
-} catch (_) {}
-if (savedFont !== "pixel") document.body.classList.add("reading-mode");
-document.querySelectorAll(".modal-content .modal-close").forEach((close) => {
-  close.setAttribute("aria-label", close.title);
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "modal-font";
-  btn.textContent = "Aa";
-  btn.addEventListener("click", () => {
-    const reading = document.body.classList.toggle("reading-mode");
-    try {
-      localStorage.setItem("blog_font", reading ? "reading" : "pixel");
-    } catch (_) {}
-    syncFontButtons();
-  });
-  close.after(btn);
-});
-syncFontButtons();
+document.querySelectorAll(".modal-content .modal-close").forEach((close) => close.setAttribute("aria-label", close.title));
 
 let shotOpener = null;
 
@@ -320,6 +546,51 @@ document.querySelectorAll("button.modal-shot").forEach((btn) => {
   });
 });
 
+// Arrows beside the screenshots of a modal, each there only while there is something on its side; the arrow keys do the same
+document.querySelectorAll(".modal-gallery").forEach((strip) => {
+  if (strip.children.length < 2) return;
+  const frame = document.createElement("div");
+  frame.className = "modal-strip";
+  strip.before(frame);
+  const arrow = (way, label) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `modal-arrow ${way < 0 ? "is-prev" : "is-next"}`;
+    btn.setAttribute("aria-label", label);
+    btn.addEventListener("click", () => turn(way));
+    return btn;
+  };
+  const prev = arrow(-1, tr("imagem anterior"));
+  const next = arrow(1, tr("próxima imagem"));
+  frame.append(strip, prev, next);
+
+  const step = () => strip.children[1].offsetLeft - strip.children[0].offsetLeft;
+  const ends = () => [strip.scrollLeft < 8, strip.scrollLeft > strip.scrollWidth - strip.clientWidth - 8];
+  function turn(way) {
+    const at = Math.round(strip.scrollLeft / step()) + way;
+    strip.scrollTo({ left: at * step(), behavior: calmMotion.matches ? "instant" : "smooth" });
+  }
+  function update() {
+    if (!strip.clientWidth) return;
+    const [first, last] = ends();
+    // The one that goes away hands the focus over
+    if (first && document.activeElement === prev) next.focus({ preventScroll: true });
+    if (last && document.activeElement === next) prev.focus({ preventScroll: true });
+    prev.classList.toggle("is-off", first);
+    next.classList.toggle("is-off", last);
+    prev.tabIndex = first ? -1 : 0;
+    next.tabIndex = last ? -1 : 0;
+  }
+  strip.addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(update).observe(strip);
+  const modal = strip.closest(".modal-overlay");
+  window.addEventListener("keydown", (e) => {
+    if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || !modal.classList.contains("active") || shotViewer.classList.contains("active")) return;
+    e.preventDefault();
+    turn(e.key === "ArrowLeft" ? -1 : 1);
+  });
+});
+
 // A project's screenshots start loading when the pointer or the focus reaches its card, so they are there when it opens
 function warmModal(modal) {
   if (modal) modal.querySelectorAll(".modal-shot img").forEach((img) => (img.loading = "eager"));
@@ -332,7 +603,6 @@ function warmModal(modal) {
   if (!list || !btn) return;
   const extra = list.querySelectorAll("li:not(.featured)").length;
   if (!extra) return;
-  let timer = 0;
 
   function show(open) {
     widgetData.projectsOpen = open;
@@ -341,15 +611,41 @@ function warmModal(modal) {
     btn.textContent = open ? tr("ver menos") : tr("ver mais projetos (+{n})", { n: extra });
   }
 
+  // The projects drop out of the folder one after the other while the page makes room for them, and go back up into it in
+  // the reverse order. The room is the height of the list, so what comes below moves along
+  let moves = [];
+  function unfold(open) {
+    const items = [...list.querySelectorAll("li:not(.featured, .folder)")];
+    const from = list.offsetHeight;
+    const seen = items.map((li) => (moves.length ? getComputedStyle(li).opacity : open ? 0 : 1));
+    moves.forEach((move) => move.cancel());
+    show(open);
+    const to = list.offsetHeight;
+    list.classList.remove("is-collapsed");
+    const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
+    const room = list.animate([{ height: from + "px" }, { height: to + "px" }], { duration: open ? 620 : 480, delay: open ? 0 : 90, easing: ease, fill: "backwards" });
+    moves = [room, ...items.map((li, i) => {
+      const away = { opacity: 0, transform: `translateY(${-26 - i * 10}px) scale(0.97)` };
+      const there = { opacity: 1, transform: "none" };
+      return open
+        ? li.animate([{ ...away, opacity: seen[i] }, there], { duration: 560, delay: 90 + i * 60, easing: ease, fill: "backwards" })
+        : li.animate([{ ...there, opacity: seen[i] }, away], { duration: 200, delay: (items.length - 1 - i) * 35, easing: "ease-in", fill: "both" });
+    })];
+    room.onfinish = () => {
+      list.classList.toggle("is-collapsed", !open);
+      if (!open) moves.forEach((move) => move.cancel());
+      moves = [];
+      // Folding shrinks the page above the button, which can leave it off screen
+      if (!open) btn.scrollIntoView({ block: "nearest" });
+    };
+  }
+
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     const open = !widgetData.projectsOpen;
+    if (!calmMotion.matches) return unfold(open);
     show(open);
-    clearTimeout(timer);
-    list.classList.toggle("is-revealing", open);
-    if (open) timer = setTimeout(() => list.classList.remove("is-revealing"), 900);
-    // Folding shrinks the page above the button, which can leave it off screen
-    else btn.scrollIntoView({ block: "nearest" });
+    if (!open) btn.scrollIntoView({ block: "nearest" });
   });
   // Enter and Space belong to the button, not to the stage
   btn.addEventListener("keydown", (e) => {
@@ -372,6 +668,13 @@ document.querySelectorAll(".projects li:not(.static)").forEach((li) => {
   if (opensModal) label.setAttribute("aria-haspopup", "dialog");
 });
 
+// The sheet of a project shows the same tags as its card
+document.querySelectorAll(".projects li[data-modal]").forEach((li) => {
+  const meta = li.querySelector(".project-meta");
+  const head = document.querySelector(`#${li.dataset.modal} .modal-head`);
+  if (meta && head) head.appendChild(meta.cloneNode(true));
+});
+
 document.querySelectorAll(".projects li").forEach((li) => {
   const warm = () => warmModal(document.getElementById(li.getAttribute("data-modal")));
   li.addEventListener("pointerenter", warm, { once: true });
@@ -388,9 +691,18 @@ document.querySelectorAll(".projects li").forEach((li) => {
     li.classList.add("is-clicked");
     
     if (modalId) {
-            // Open modal instantly
       const modal = document.getElementById(modalId);
       if (modal) {
+        // The sheet starts at its top and grows out of the card
+        const sheet = modal.querySelector(".modal-content");
+        const card = li.getBoundingClientRect();
+        sheet.scrollTop = 0;
+        const strip = sheet.querySelector(".modal-gallery");
+        if (strip) strip.scrollTo({ left: 0, behavior: "instant" });
+        const width = sheet.offsetWidth;
+        const height = sheet.offsetHeight;
+        sheet.style.setProperty("--from-x", card.left + card.width / 2 - (window.innerWidth - width) / 2 + "px");
+        sheet.style.setProperty("--from-y", card.top + card.height / 2 - (window.innerHeight - height) / 2 + "px");
         modal.classList.add("active");
         // Focus goes into the dialog and comes back to the card when Escape closes it
         modalOpener = li.querySelector(".label");
@@ -510,166 +822,80 @@ if (contactForm) {
   });
 }
 
-resize();
-document.body.dataset.stage = "hero";
-class ScrambleText {
-  constructor(el) {
-    this.el = el;
-    this.chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*+-=?";
-    this.originalText = this.el.dataset.original || this.el.textContent.trim();
-    this.el.dataset.original = this.originalText;
-    this.interval = null;
-    this.isScrambling = false;
-  }
-  start() {
-    if (this.isScrambling) return;
-    this.isScrambling = true;
-    let iteration = 0;
-    clearInterval(this.interval);
-    this.interval = setInterval(() => {
-      let visiblePart = "";
-      let hiddenPart = "";
-      for (let i = 0; i < this.originalText.length; i++) {
-        if (i < Math.floor(iteration)) {
-          visiblePart += this.originalText[i];
-        } else if (i < Math.floor(iteration) + 2) {
-          visiblePart +=
-            this.originalText[i] === " "
-              ? " "
-              : this.chars[Math.floor(Math.random() * this.chars.length)];
-        } else {
-          hiddenPart += this.originalText[i];
-        }
-      }
-      this.el.innerHTML =
-        visiblePart + `<span style="opacity: 0">${hiddenPart}</span>`;
-      iteration += 1 / 2;
-      if (iteration >= this.originalText.length) {
-        clearInterval(this.interval);
-        this.el.textContent = this.originalText;
-        this.isScrambling = false;
-      }
-    }, 30);
-  }
-}
-
-setTimeout(() => {
-  // The tagline must be readable right away
-  document.querySelectorAll("#stage-hero h1, #stage-hero h2, #stage-hero p:not(.tagline)").forEach((el) => {
-    new ScrambleText(el).start();
+// The name reacts to the pointer through the font's variable weight: heavier near it, lighter away from it
+(function () {
+  const title = heroStage.querySelector("h1");
+  const text = title.textContent.trim();
+  title.textContent = "";
+  const letters = [...text].map((ch, i) => {
+    const letter = document.createElement("span");
+    letter.className = "name-letter";
+    letter.style.setProperty("--i", i);
+    letter.setAttribute("aria-hidden", "true");
+    letter.innerHTML = "<span></span>";
+    letter.firstChild.textContent = ch;
+    title.appendChild(letter);
+    return letter;
   });
-}, 200);
+  const plain = document.createElement("span");
+  plain.className = "sr-only";
+  plain.textContent = text;
+  title.appendChild(plain);
 
-function wrapLetters3D(el, textContent) {
-  const text = (textContent !== undefined ? textContent : el.textContent).trim();
-  el.innerHTML = "";
-  let globalIndex = 0;
-  
-  // Group characters into words to prevent breaking
-  const words = text.split(" ");
-  words.forEach((word, wordIdx) => {
-    const wordSpan = document.createElement("span");
-    wordSpan.style.display = "inline-block";
-    wordSpan.style.whiteSpace = "nowrap";
-    
-    word.split("").forEach((char) => {
-      const wrapper = document.createElement("span");
-      wrapper.className = "letter-3d-wrapper";
-      wrapper.style.setProperty("--i", globalIndex);
-      
-      const front = document.createElement("span");
-      front.className = "letter-3d-front";
-      front.textContent = char;
-      
-      const bottom = document.createElement("span");
-      bottom.className = "letter-3d-bottom";
-      bottom.textContent = char;
-      
-      wrapper.appendChild(front);
-      wrapper.appendChild(bottom);
-      wordSpan.appendChild(wrapper);
-      
-      globalIndex++;
+  // Widths of the resting weight in em, taken from a hidden copy so the entrance does not interfere
+  function setWidths() {
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;font-weight:500";
+    title.appendChild(probe);
+    const size = parseFloat(getComputedStyle(title).fontSize);
+    const upTo = (n) => {
+      probe.textContent = text.slice(0, n);
+      return probe.getBoundingClientRect().width;
+    };
+    letters.forEach((letter, i) => (letter.style.width = (upTo(i + 1) - upTo(i)) / size + "em"));
+    probe.remove();
+  }
+  document.fonts.load('500 16px "Familjen Grotesk"').then(setWidths, () => {}).then(measureOpening);
+
+  if (!window.matchMedia("(hover: hover)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let frame = 0, px = 0, py = 0;
+  const rest = () => letters.forEach((letter) => (letter.style.fontWeight = ""));
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || document.body.dataset.stage !== "hero") return;
+    px = e.clientX;
+    py = e.clientY;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const box = title.getBoundingClientRect();
+      const reach = box.height * 2.2;
+      if (px < box.left - reach || px > box.right + reach || py < box.top - reach || py > box.bottom + reach) return rest();
+      letters.forEach((letter) => {
+        const r = letter.getBoundingClientRect();
+        const d = Math.hypot(px - (r.left + r.width / 2), py - (r.top + r.height / 2)) / reach;
+        letter.style.fontWeight = Math.round(400 + 300 * Math.exp(-d * d * 3));
+      });
     });
-    
-    el.appendChild(wordSpan);
-    
-    // Add spacing between words
-    if (wordIdx < words.length - 1) {
-      const spaceWrapper = document.createElement("span");
-      spaceWrapper.className = "letter-3d-wrapper";
-      spaceWrapper.style.setProperty("--i", globalIndex);
-      
-      const front = document.createElement("span");
-      front.className = "letter-3d-front";
-      front.textContent = "\u00A0";
-      
-      const bottom = document.createElement("span");
-      bottom.className = "letter-3d-bottom";
-      bottom.textContent = "\u00A0";
-      
-      spaceWrapper.appendChild(front);
-      spaceWrapper.appendChild(bottom);
-      el.appendChild(spaceWrapper);
-      
-      globalIndex++;
-    }
   });
-
-  // The letter count lets the hover exit play the same delays in reverse order (see style.css)
-  // Screen readers get the plain name instead of each letter and its 3D face
-  for (const child of el.children) child.setAttribute("aria-hidden", "true");
-  const plainName = document.createElement("span");
-  plainName.className = "sr-only";
-  plainName.textContent = text;
-  el.appendChild(plainName);
-
-  (el.closest("li") || el).style.setProperty("--n", globalIndex);
-}
-
-document.querySelectorAll(".projects li:not(.static) .name").forEach((el) => {
-  wrapLetters3D(el);
-});
-
-
-
+  document.documentElement.addEventListener("pointerleave", rest);
+})();
 const themeToggle = document.getElementById("themeToggle");
 const transCanvas = document.getElementById("pixel-transition");
 const transCtx = transCanvas.getContext("2d");
 let currentTheme = "light";
-let trailTheme = "light";
 try {
   const saved = localStorage.getItem("theme");
   if (saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
     currentTheme = "dark";
-    trailTheme = "dark";
     document.documentElement.setAttribute("data-theme", "dark");
   }
 } catch (_) {}
 // The browser bar matches the theme the page opened with
-document.getElementById("meta-theme-color").setAttribute("content", currentTheme === "dark" ? "#121212" : "#e3ecd7");
+document.getElementById("meta-theme-color").setAttribute("content", currentTheme === "dark" ? "#121212" : "#f1f1f0");
 
-const svgSun = `<svg viewBox="0 0 12 12" style="width:24px; height:24px; display:block;" fill="currentColor" shape-rendering="crispEdges">
-  <rect x="5" y="1" width="2" height="2" />
-  <rect x="5" y="9" width="2" height="2" />
-  <rect x="1" y="5" width="2" height="2" />
-  <rect x="9" y="5" width="2" height="2" />
-  <rect x="2" y="2" width="2" height="2" />
-  <rect x="8" y="2" width="2" height="2" />
-  <rect x="2" y="8" width="2" height="2" />
-  <rect x="8" y="8" width="2" height="2" />
-  <rect x="4" y="4" width="4" height="4" />
-</svg>`;
+const svgSun = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>`;
 
-const svgMoon = `<svg viewBox="0 0 12 12" style="width:24px; height:24px; display:block;" fill="currentColor" shape-rendering="crispEdges">
-  <rect x="7" y="1" width="3" height="1" />
-  <rect x="6" y="2" width="3" height="1" />
-  <rect x="5" y="3" width="4" height="1" />
-  <rect x="4" y="4" width="4" height="4" />
-  <rect x="5" y="8" width="4" height="1" />
-  <rect x="6" y="9" width="3" height="1" />
-  <rect x="7" y="10" width="3" height="1" />
-</svg>`;
+const svgMoon = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
 
 function updateThemeIcon() {
   themeToggle.innerHTML = currentTheme === "light" ? svgMoon : svgSun;
@@ -694,18 +920,17 @@ themeToggle.addEventListener("click", (e) => {
   if (isTransitioning) return;
   isTransitioning = true;
   const newTheme = currentTheme === "light" ? "dark" : "light";
-  trailTheme = newTheme;
   currentTheme = newTheme;
   try {
     localStorage.setItem("theme", newTheme);
   } catch (_) {}
   updateThemeIcon();
   
-  const newBgColor = newTheme === "dark" ? "#121212" : "#e3ecd7";
+  const newBgColor = newTheme === "dark" ? "#121212" : "#f1f1f0";
   const metaTheme = document.getElementById("meta-theme-color");
   if (metaTheme) metaTheme.setAttribute("content", newBgColor);
 
-  // With reduced motion the theme just switches, without the dither wave
+  // With reduced motion the theme just switches, without the wave
   if (reduceMotionQuery.matches) {
     document.documentElement.setAttribute("data-theme", newTheme);
     isTransitioning = false;
@@ -717,43 +942,42 @@ themeToggle.addEventListener("click", (e) => {
   transCanvas.classList.add("active");
   document.body.classList.add("is-transitioning");
   
+  // The opening flips letter by letter: those of the name are already apart, those of the line under it only for the wave
+  const role = heroStage.querySelector(".role");
+  const roleText = role.textContent;
+  role.replaceChildren(...[...roleText].map((ch) => {
+    const letter = document.createElement("span");
+    letter.textContent = ch;
+    return letter;
+  }));
+
   const elementsToFlip = document.querySelectorAll(
-    '.theme-toggle, .top-nav, .nav-blog-btn, .nav-blog-text, .nav-lang, h1, h2, .letter-3d-wrapper, p, li, .sq, .name, .desc, .project-proof, .socials a img, .spotify-widget, .github-status, .visit-counter, .visit-digit, .education-card, .education-section, .contact-email, .btn, .blog-all-btn, .projects-toggle, .native-arrow, .link-arrow, .modal-link-text, .modal-shot, .shot-viewer img, .contact-form, .contact-form input, .contact-form textarea, .modal-content, .modal-close, .modal-font, code, .menu-col, .projects, .mascot, .mascot-bubble, .mascot-bubble a, .heat-cell, .term-title, .term-close, .term-line, .term-prompt, .term-input, .term-ghost, .project-meta .chip, .project-status'
+    '.theme-toggle, .pull-cord, .nav-blog-btn, .nav-blog-text, .nav-lang, .nav-name, h2, .name-letter, .role > span, p:not(.role), .name, .desc:not(.desc-row), .desc-row > *, .tl-band, .tl-year, .project-proof, .socials a img, .spotify-widget, .github-status, .visit-label, .visit-digit, .education-name, .contact-email, .btn, .blog-all-btn, .projects-toggle, .native-arrow, .link-arrow, .modal-link-text, .modal-shot, .shot-viewer img, .contact-form, .contact-form input, .contact-form textarea, .modal-content, .modal-close, .modal-arrow, .modal-title, .modal-points li, .modal-links, .modal-links a, code, .mascot, .mascot-bubble, .mascot-bubble a, .heat-cell, .term-title, .term-close, .term-line, .term-prompt, .term-input, .term-ghost, .project-meta .chip, .project-status, .ice, .ice-line i, .toy'
   );
   
-  const ditherBandRatio = 1 / 1.5;
-  const borderSel = '.education-card, .mascot-bubble, .btn, .modal-content, .shot-viewer img, .contact-form input, .contact-form textarea, .menu-col, .projects li, .blog-all-btn, .projects-toggle, .visit-digit, .project-meta .chip';
-  const inactiveStage = heroStage.classList.contains("active") ? menuStage : heroStage;
-  const vh = window.innerHeight;
+  const ditherBandRatio = 0.5;
+  const borderSel = '.mascot-bubble, .btn, .modal-content, .shot-viewer img, .contact-form input, .contact-form textarea, .blog-all-btn, .projects-toggle, .visit-digit, .project-meta .chip';
   const flips = [];
+  const range = document.createRange();
+  // The page may scroll, or go from one screen to the other, with the wave on its way, and what is on it is met where it has
+  // got to by then. "reach" is how far below the screen there is something that may come up
+  const page = pageAt();
+  const reach = window.innerHeight + 100 + Math.max(0, runway - page);
   for (const el of elementsToFlip) {
-    if (inactiveStage && inactiveStage.contains(el)) continue;
     const rect = el.getBoundingClientRect();
-    if ((!rect.width && !rect.height) || rect.bottom < -100 || rect.top > vh + 100) continue;
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const d = Math.sqrt((window.innerWidth - cx)**2 + cy**2);
-    flips.push({ el, d, lag: ditherBandRatio, flipped: false, hasBorder: el.matches(borderSel), isImg: el.tagName === "IMG" });
-  }
-
-  // Split hero text into letters so each one flips as the wave reaches it
-  const splitEls = [];
-  if (document.getElementById("stage-hero").classList.contains("active")) {
-    document.querySelectorAll("#stage-hero h1, #stage-hero p").forEach((el) => {
-      if (el.querySelector(".letter-3d-wrapper")) return;
-      const text = el.dataset.original || el.textContent;
-      el.textContent = "";
-      for (const ch of text) {
-        const span = document.createElement("span");
-        span.textContent = ch;
-        el.appendChild(span);
-        const rect = span.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const d = Math.sqrt((window.innerWidth - cx)**2 + cy**2);
-        flips.push({ el: span, d, lag: 0.25, flipped: false });
-      }
-      splitEls.push({ el, text });
+    if ((!rect.width && !rect.height) || (rect.bottom < -100 && !heroStage.contains(el)) || rect.top > reach) continue;
+    // A text shorter than its box counts from where it is
+    range.selectNodeContents(el);
+    const text = range.getBoundingClientRect();
+    const box = text.width ? text : rect;
+    flips.push({
+      el,
+      x: window.innerWidth - box.left - box.width / 2,
+      y: rect.top + rect.height / 2,
+      onPage: scroller.contains(el),
+      flipped: false,
+      hasBorder: el.matches(borderSel),
+      isImg: el.tagName === "IMG",
     });
   }
 
@@ -762,27 +986,21 @@ themeToggle.addEventListener("click", (e) => {
   const rows = Math.ceil(window.innerHeight / size);
   const maxR = Math.sqrt(cols * cols + rows * rows);
   
-  const bayer = [
-    [ 0,  8,  2, 10],
-    [12,  4, 14,  6],
-    [ 3, 11,  1,  9],
-    [15,  7, 13,  5]
-  ];
   const ditherBand = 12;
   
   const duration = 800;
   let startTime = null;
-  const targetTextColor = newTheme === "dark" ? "#8fbc8b" : "#1c2e1c";
+  const targetTextColor = newTheme === "dark" ? "#e6e6e3" : "#1c1c1d";
   const targetLogoFilter = newTheme === "dark"
-    ? "brightness(0) invert(81%) sepia(23%) saturate(440%) hue-rotate(68deg) brightness(82%) contrast(91%)"
-    : "brightness(0) invert(10%) sepia(100%) saturate(150%) hue-rotate(72deg) brightness(130%)";
+    ? "brightness(0) invert(90%)"
+    : "brightness(0) invert(11%)";
   
   // The terminal pop-up has an opaque background, so it paints the old and new colours in two layers (see terminal.css)
-  const newTermBg = newTheme === "dark" ? "#0b140b" : "#d3e1c4";
-  document.documentElement.style.setProperty("--tr-old-bg", newTheme === "dark" ? "#e3ecd7" : "#121212");
+  const newTermBg = newTheme === "dark" ? "#0b0b0c" : "#e4e4e2";
+  document.documentElement.style.setProperty("--tr-old-bg", newTheme === "dark" ? "#f1f1f0" : "#121212");
   document.documentElement.style.setProperty("--tr-new-bg", newBgColor);
-  document.documentElement.style.setProperty("--tr-old-term-bg", newTheme === "dark" ? "#d3e1c4" : "#0b140b");
-  document.documentElement.style.setProperty("--tr-old-fg", newTheme === "dark" ? "#1c2e1c" : "#8fbc8b");
+  document.documentElement.style.setProperty("--tr-old-term-bg", newTheme === "dark" ? "#e4e4e2" : "#0b0b0c");
+  document.documentElement.style.setProperty("--tr-old-fg", newTheme === "dark" ? "#1c1c1d" : "#e6e6e3");
   document.documentElement.style.setProperty("--tr-new-fg", targetTextColor);
 
   function animateSweep(timestamp) {
@@ -793,31 +1011,24 @@ themeToggle.addEventListener("click", (e) => {
     // Calculate wave radius
     let waveR = -ditherBand + (Math.sqrt(cols * cols + rows * rows) + ditherBand * 2) * easeProgress;
     
-    // Draw dither pattern to canvas
     transCtx.clearRect(0, 0, transCanvas.width, transCanvas.height);
-    transCtx.fillStyle = newBgColor;
-    
-    for (let x = 0; x < cols; x++) {
-      for (let y = 0; y < rows; y++) {
-        const cols_dist = cols - x;
-        const d = Math.sqrt(cols_dist * cols_dist + y * y);
-        let threshold = (waveR - d) / ditherBand;
-        
-        if (threshold > 0) {
-          const b = bayer[y % 4][x % 4] / 16;
-          if (threshold >= 1.0 || threshold > b) {
-            // Draw slightly larger to prevent subpixel gaps
-            transCtx.fillRect(x * size - 0.5, y * size - 0.5, size + 1, size + 1);
-          }
-        }
-      }
+    // The new background spreads as a circle with a short soft edge, centred where the elements flip so the text stays readable
+    const inner = Math.max(0, waveR - ditherBand * 0.6) * size;
+    const outer = Math.max(1, (waveR - ditherBand * 0.4) * size);
+    const wave = transCtx.createRadialGradient(cols * size, 0, inner, cols * size, 0, outer);
+    wave.addColorStop(0, newBgColor);
+    wave.addColorStop(1, newBgColor + "00");
+    if (waveR > ditherBand * 0.4) {
+      transCtx.fillStyle = wave;
+      transCtx.fillRect(0, 0, transCanvas.width, transCanvas.height);
     }
     
-    if (window.paintTermWave) window.paintTermWave({ size, cols, ditherBand, waveR, bayer, bg: newTermBg, fg: targetTextColor });
+    if (window.paintTermWave) window.paintTermWave({ size, cols, ditherBand, waveR, bg: newTermBg, fg: targetTextColor });
 
     // Flip individual elements as wave passes
+    const moved = pageAt(timestamp) - page;
     for (let flip of flips) {
-      if (!flip.flipped && (waveR - ditherBand * flip.lag) > flip.d / size) {
+      if (!flip.flipped && waveR - ditherBand * ditherBandRatio > Math.hypot(flip.x, flip.onPage ? flip.y - moved : flip.y) / size) {
         flip.el.setAttribute("data-theme", newTheme);
         flip.el.style.color = targetTextColor;
         if (flip.hasBorder) {
@@ -850,9 +1061,7 @@ themeToggle.addEventListener("click", (e) => {
         }
       }
       
-      for (const { el, text } of splitEls) {
-        el.textContent = text;
-      }
+      role.textContent = roleText;
 
       transCanvas.classList.remove("active");
       transCtx.clearRect(0, 0, transCanvas.width, transCanvas.height);
@@ -931,115 +1140,158 @@ function announceSpotify(data) {
   window.dispatchEvent(new CustomEvent("spotify:update", { detail }));
 }
 
+// The cover takes the place of the note while a song plays. Only from Spotify's own image server
+const spotifyCover = document.getElementById("spotifyCover");
+const coverOf = (data) => (data.is_playing && /^https:\/\/i\.scdn\.co\//.test(data.albumImageUrl || "") ? data.albumImageUrl : "");
+
+function loadCover(src) {
+  if (!src) return Promise.resolve("");
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => resolve(src);
+    image.onerror = () => resolve("");
+    image.src = src;
+  });
+}
+
+function showCover(src) {
+  if (src && spotifyCover.getAttribute("src") !== src) spotifyCover.src = src;
+  spotifyCover.hidden = !src;
+}
+
+// From one song to another, or to silence, what is there leaves and only then what comes takes its place
+const SPOTIFY_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+const spotifyParts = () => [document.querySelector(".spotify-icon"), document.querySelector(".spotify-info")];
+let spotifyShown = null;
+let spotifySwapping = false;
+
+async function spotifyLeaves() {
+  const moves = spotifyParts().map((el, i) =>
+    el.animate([{ opacity: 1 }, { opacity: 0, transform: i ? "translateX(-6px)" : "scale(0.86)" }], { duration: 260, delay: i ? 0 : 60, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "both" }));
+  // A tab in the background may never tell that they ended
+  await Promise.race([Promise.all(moves.map((move) => move.finished)), new Promise((done) => setTimeout(done, 500))]);
+  return () => moves.forEach((move) => move.cancel());
+}
+
+function spotifyArrives(parts = spotifyParts()) {
+  parts.forEach((el) => {
+    const icon = el.classList.contains("spotify-icon");
+    el.animate([{ opacity: 0, transform: icon ? "scale(0.86)" : "translateX(-6px)" }, { opacity: 1, transform: "none" }], { duration: 480, delay: icon ? 0 : 70, easing: SPOTIFY_EASE, fill: "backwards" });
+  });
+}
+
 async function fetchSpotifyCurrentlyPlaying(cached) {
   const spotifyLabel = document.querySelector(".spotify-label");
   const spotifyTime = document.getElementById("spotifyTime");
+  if (spotifySwapping) return;
+  let mine = false;
   try {
     const res = cached ? { ok: true, json: async () => cached } : await fetch("/api/spotify");
+    if (spotifySwapping) return;
 
-    if (res.ok) {
-      const data = await res.json();
-      widgetData.spotify = data;
-      const progressWrapper = document.querySelector(".spotify-progress-wrapper");
-      announceSpotify(data);
+    const data = res.ok ? await res.json() : { is_playing: false };
+    if (spotifySwapping) return;
+    widgetData.spotify = data;
+    const progressWrapper = document.querySelector(".spotify-progress-wrapper");
+    announceSpotify(data);
+
+    const song = data.is_playing ? data.uri || data.title : "";
+    const first = spotifyShown === null;
+    const swap = !first && song !== spotifyShown;
+    let clear = null;
+    if (swap) {
+      spotifySwapping = mine = true;
+      // The new cover comes with the rest, unless it takes too long
+      const cover = await Promise.race([loadCover(coverOf(data)), new Promise((done) => setTimeout(done, 1200, ""))]);
+      if (!calmMotion.matches) clear = await spotifyLeaves();
+      showCover(cover);
+    } else if (first) {
+      loadCover(coverOf(data)).then((src) => {
+        if (!src || spotifyShown !== song) return;
+        showCover(src);
+        if (!calmMotion.matches) spotifyArrives([spotifyParts()[0]]);
+      });
+    }
+    spotifyShown = song;
+
+    if (data.is_playing) {
+      spotifyLabel.textContent = tr("coto tá ouvindo agora");
+      if (progressWrapper) progressWrapper.style.display = "block";
       
-      if (data.is_playing) {
-        spotifyLabel.textContent = tr("coto tá ouvindo agora");
-        if (progressWrapper) progressWrapper.style.display = "block";
+              // Sync local clock with API data
+      if (data.progress_ms && data.duration_ms) {
+        localProgressMs = data.progress_ms;
+        localDurationMs = data.duration_ms;
+        isPlayingLocal = true;
+        updateLocalTimeUI();
         
-                // Sync local clock with API data
-        if (data.progress_ms && data.duration_ms) {
-          localProgressMs = data.progress_ms;
-          localDurationMs = data.duration_ms;
-          isPlayingLocal = true;
-          updateLocalTimeUI();
-          
-                    // Start local timer if stopped
-          if (!localTimerInterval) {
-            localTimerInterval = setInterval(() => {
-              if (isPlayingLocal && localProgressMs < localDurationMs) {
-                localProgressMs += 1000;
-                updateLocalTimeUI();
-              }
-            }, 1000);
-          }
-        }
-        const text = `${data.artist} - ${data.title}`.toLowerCase();
-        
-                // Update text and animation only on song change
-        if (spotifyTrack.textContent !== text) {
-          spotifyTrack.textContent = text;
-          
-                    // Check for scrolling text
-          setTimeout(() => {
-            const info = spotifyTrack.parentElement;
-            
-                        // Clear previous animations
-            if (spotifyTrack.scrollAnim) {
-              spotifyTrack.scrollAnim.cancel();
+                  // Start local timer if stopped
+        if (!localTimerInterval) {
+          localTimerInterval = setInterval(() => {
+            if (isPlayingLocal && localProgressMs < localDurationMs) {
+              localProgressMs += 1000;
+              updateLocalTimeUI();
             }
-            
-                        // Validate scrolling requirement
-            if (spotifyTrack.scrollWidth > info.clientWidth) {
-              const dist = spotifyTrack.scrollWidth - info.clientWidth;
-                            // Calculate dynamic animation duration
-              const duration = Math.min(Math.max(3000, dist * 40), 15000); 
-              
-              spotifyTrack.scrollAnim = spotifyTrack.animate([
-                { transform: 'translateX(0)' },
-                { transform: 'translateX(0)', offset: 0.10 },
-                { transform: `translateX(-${dist}px)`, offset: 0.90 },
-                { transform: `translateX(-${dist}px)` }
-              ], {
-                duration: duration,
-                iterations: Infinity,
-                direction: 'alternate',
-                easing: 'ease-in-out'
-              });
-            }
-          }, 100);
+          }, 1000);
         }
+      }
+      const text = `${data.artist} - ${data.title}`.toLowerCase();
+      
+              // Update text and animation only on song change
+      if (spotifyTrack.textContent !== text) {
+        spotifyTrack.textContent = text;
         
-        currentSpotifyUri = data.uri;
-        spotifyLink.href = data.songUrl;
-        spotifyLink.style.pointerEvents = "auto";
-        if (document.getElementById("listenAlongBtn")) {
-          const listenBtn = document.getElementById("listenAlongBtn");
-          listenBtn.href = data.songUrl;
-          listenBtn.style.display = "";
-        }
-        spotifyWidget.classList.remove("hide");
-        spotifyWidget.classList.add("active");
-        spotifyWidget.classList.add("is-playing");
-      } else {
-        spotifyLabel.textContent = tr("coto tá ouvindo");
-        if (spotifyTime) spotifyTime.textContent = "";
-        if (progressWrapper) progressWrapper.classList.remove("is-playing");
-                // Pause local timer
-        isPlayingLocal = false;
-        if (localTimerInterval) {
-          clearInterval(localTimerInterval);
-          localTimerInterval = null;
-        }
-        if (spotifyTrack.textContent !== tr("nada no momento :c")) {
-          spotifyTrack.textContent = tr("nada no momento :c");
+                  // Check for scrolling text
+        setTimeout(() => {
+          const info = spotifyTrack.parentElement;
+          
+                      // Clear previous animations
           if (spotifyTrack.scrollAnim) {
             spotifyTrack.scrollAnim.cancel();
           }
-        }
-        spotifyLink.href = "#";
-        spotifyLink.style.pointerEvents = "none";
-        if (document.getElementById("listenAlongBtn")) {
-          document.getElementById("listenAlongBtn").style.display = "";
-        }
-        spotifyWidget.classList.remove("is-playing");
-        spotifyWidget.classList.remove("hide");
-        spotifyWidget.classList.add("active");
+          
+                      // Validate scrolling requirement
+          if (spotifyTrack.scrollWidth > info.clientWidth) {
+            const dist = spotifyTrack.scrollWidth - info.clientWidth;
+                          // Calculate dynamic animation duration
+            const duration = Math.min(Math.max(3000, dist * 40), 15000); 
+            
+            spotifyTrack.scrollAnim = spotifyTrack.animate([
+              { transform: 'translateX(0)' },
+              { transform: 'translateX(0)', offset: 0.10 },
+              { transform: `translateX(-${dist}px)`, offset: 0.90 },
+              { transform: `translateX(-${dist}px)` }
+            ], {
+              duration: duration,
+              iterations: Infinity,
+              direction: 'alternate',
+              easing: 'ease-in-out'
+            });
+          }
+        }, 100);
       }
+      
+      currentSpotifyUri = data.uri;
+      spotifyLink.href = data.songUrl;
+      spotifyLink.style.pointerEvents = "auto";
+      if (document.getElementById("listenAlongBtn")) {
+        const listenBtn = document.getElementById("listenAlongBtn");
+        listenBtn.href = data.songUrl;
+        listenBtn.style.display = "";
+      }
+      spotifyWidget.classList.remove("hide");
+      spotifyWidget.classList.add("active");
+      spotifyWidget.classList.add("is-playing");
     } else {
-      widgetData.spotify = { is_playing: false };
       spotifyLabel.textContent = tr("coto tá ouvindo");
       if (spotifyTime) spotifyTime.textContent = "";
+      if (progressWrapper) progressWrapper.classList.remove("is-playing");
+              // Pause local timer
+      isPlayingLocal = false;
+      if (localTimerInterval) {
+        clearInterval(localTimerInterval);
+        localTimerInterval = null;
+      }
       if (spotifyTrack.textContent !== tr("nada no momento :c")) {
         spotifyTrack.textContent = tr("nada no momento :c");
         if (spotifyTrack.scrollAnim) {
@@ -1055,17 +1307,23 @@ async function fetchSpotifyCurrentlyPlaying(cached) {
       spotifyWidget.classList.remove("hide");
       spotifyWidget.classList.add("active");
     }
+
+    if (clear) {
+      clear();
+      spotifyArrives();
+    }
   } catch (error) {
     console.error("Erro ao buscar dados do Spotify:", error);
+  } finally {
+    if (mine) spotifySwapping = false;
   }
 }
 
-// After a language switch the widget starts from the other page's data, already risen (a zero-length rise ends at once,
-// and restoring its length later does not replay it)
+// After a language switch the widget starts from the other page's data, already risen (without the transition that brings it)
 if (langSwap && langSwap.spotify) {
-  spotifyWidget.style.animationDuration = "0s";
+  spotifyWidget.style.transition = "none";
   fetchSpotifyCurrentlyPlaying(langSwap.spotify);
-  setTimeout(() => (spotifyWidget.style.animationDuration = ""), 1000);
+  setTimeout(() => (spotifyWidget.style.transition = ""), 1000);
 } else {
   fetchSpotifyCurrentlyPlaying();
 }
@@ -1330,7 +1588,7 @@ fetchGithubActivity();
 
 // Confetti Effect
 function firePixelConfetti() {
-  const colors = currentTheme === "dark" ? ["#8FBC8B", "#ffffff", "#444444"] : ["#4D9A4D", "#1C2E1C", "#8FBC8B"];
+  const colors = currentTheme === "dark" ? ["#e6e6e3", "#ffffff", "#444444"] : ["#1f7a3d", "#1c1c1d", "#6fcf8a"];
   const isMobile = window.innerWidth < 600;
   const count = isMobile ? 80 : 150;
   
@@ -1405,7 +1663,7 @@ async function registerVisit() {
   const box = document.getElementById("visitDigits");
   if (!el || !box) return;
 
-  const MIN_DIGITS = 5;
+  const MIN_DIGITS = 1;
   const makeDigits = (n) => {
     box.innerHTML = "";
     return Array.from({ length: n }, () => {
@@ -1515,7 +1773,7 @@ async function initLatestBlogPost() {
         const nameEl = li.querySelector(".name");
         const descEl = li.querySelector(".desc");
         if (nameEl) {
-          wrapLetters3D(nameEl, tr(p.meta.shortTitle || p.meta.title));
+          nameEl.textContent = tr(p.meta.shortTitle || p.meta.title);
         }
         if (descEl) descEl.textContent = tr(p.meta.description);
       });

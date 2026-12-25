@@ -443,7 +443,7 @@
 
       // Title, centered between the ball and Tux's head
       const size = Math.max(10, Math.round(h * 0.06 * (1 + 0.08 * pulse)));
-      ctx.font = `${size}px Tiny5, monospace`;
+      ctx.font = `${size}px "Familjen Grotesk", sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.globalAlpha = fade;

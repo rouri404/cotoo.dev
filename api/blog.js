@@ -68,27 +68,27 @@ const ALERT_CONFIG = {
   NOTE: {
     label: 'Nota',
     class: 'callout-note',
-    icon: '<svg class="callout-icon" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="1" width="6" height="1"/><rect x="1" y="3" width="1" height="6"/><rect x="10" y="3" width="1" height="6"/><rect x="3" y="10" width="6" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="5" y="3" width="2" height="2"/><rect x="5" y="6" width="2" height="3"/></svg>',
+    icon: '<svg class="callout-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg>',
   },
   TIP: {
     label: 'Dica',
     class: 'callout-tip',
-    icon: '<svg class="callout-icon" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="4" height="1"/><rect x="3" y="2" width="6" height="4"/><rect x="4" y="6" width="4" height="2"/><rect x="4" y="9" width="4" height="1"/><rect x="5" y="10" width="2" height="1"/><rect x="1" y="3" width="1" height="2"/><rect x="10" y="3" width="1" height="2"/><rect x="5" y="0" width="2" height="1"/></svg>',
+    icon: '<svg class="callout-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M15 14c.2-1 .7-1.7 1.5-2.5A5 5 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/></svg>',
   },
   IMPORTANT: {
     label: 'Importante',
     class: 'callout-important',
-    icon: '<svg class="callout-icon" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="4" height="1"/><rect x="2" y="2" width="2" height="1"/><rect x="8" y="2" width="2" height="1"/><rect x="1" y="3" width="1" height="6"/><rect x="10" y="3" width="1" height="6"/><rect x="2" y="9" width="2" height="1"/><rect x="8" y="9" width="2" height="1"/><rect x="4" y="10" width="4" height="1"/><rect x="5" y="3" width="2" height="4"/><rect x="5" y="8" width="2" height="1"/></svg>',
+    icon: '<svg class="callout-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM12 7v3M12 13h.01"/></svg>',
   },
   WARNING: {
     label: 'Aviso',
     class: 'callout-warning',
-    icon: '<svg class="callout-icon" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="1" height="2"/><rect x="7" y="2" width="1" height="2"/><rect x="3" y="4" width="1" height="2"/><rect x="8" y="4" width="1" height="2"/><rect x="2" y="6" width="1" height="2"/><rect x="9" y="6" width="1" height="2"/><rect x="1" y="8" width="1" height="2"/><rect x="10" y="8" width="1" height="2"/><rect x="0" y="10" width="12" height="2"/><rect x="5" y="4" width="2" height="3"/><rect x="5" y="8" width="2" height="1"/></svg>',
+    icon: '<svg class="callout-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01"/></svg>',
   },
   CAUTION: {
     label: 'Cuidado',
     class: 'callout-caution',
-    icon: '<svg class="callout-icon" viewBox="0 0 12 12" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="4" height="1"/><rect x="2" y="2" width="2" height="1"/><rect x="8" y="2" width="2" height="1"/><rect x="1" y="4" width="1" height="4"/><rect x="10" y="4" width="1" height="4"/><rect x="2" y="9" width="2" height="1"/><rect x="8" y="9" width="2" height="1"/><rect x="4" y="10" width="4" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="5" y="5" width="2" height="2"/><rect x="4" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/></svg>',
+    icon: '<svg class="callout-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8zM12 8v4M12 16h.01"/></svg>',
   },
 };
 
@@ -183,8 +183,8 @@ async function renderMarkdownWith(body, lang = 'pt') {
   <div class="code-header">
     <span class="code-lang">${escapeHtml(lang)}</span>
     <button class="copy-btn" type="button" aria-label="${copyLabel}" title="${copyTitle}">
-      <svg class="copy-icon" viewBox="0 0 12 12" width="12" height="12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="6" height="1"/><rect x="4" y="1" width="1" height="7"/><rect x="9" y="1" width="1" height="7"/><rect x="4" y="7" width="6" height="1"/><rect x="2" y="4" width="6" height="1"/><rect x="2" y="4" width="1" height="7"/><rect x="7" y="4" width="1" height="7"/><rect x="2" y="10" width="6" height="1"/></svg>
-      <svg class="check-icon" viewBox="0 0 12 12" width="12" height="12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="9" y="2" width="2" height="2"/><rect x="7" y="4" width="2" height="2"/><rect x="5" y="6" width="2" height="2"/><rect x="3" y="8" width="2" height="2"/><rect x="2" y="6" width="2" height="2"/></svg>
+      <svg class="copy-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
+      <svg class="check-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
       <span class="copy-text">${copyText}</span>
     </button>
   </div>
@@ -292,7 +292,7 @@ function renderNowHtml({ meta, html, latestPost = null }, lang = 'pt') {
   const colophonHref = isEn ? '/en/colophon/' : '/colophon/';
   const navLabel = isEn ? 'Navigation' : 'Navegação';
   const updatedText = isEn ? 'Updated on' : 'Atualizado em';
-  const liveTitle = isEn ? '// live' : '// ao vivo';
+  const liveTitle = isEn ? 'Live' : 'Ao vivo';
   const locLabel = isEn ? 'location' : 'local';
   const locDefault = isEn ? 'São Paulo, Brazil · BRT (UTC-3)' : 'São Paulo, SP · BRT (UTC-3)';
   const eduLabel = isEn ? 'degree' : 'formação';
@@ -506,15 +506,18 @@ function layout({
     <script type="application/ld+json">
 ${JSON.stringify(jsonLd, null, 2).replace(/</g, '\\u003c')}
     </script>
-    <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/img/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
     <link rel="apple-touch-icon" href="/assets/img/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preload" href="/assets/fonts/Tiny5-subset.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/FamiljenGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/css/blog.css" />
     <link rel="stylesheet" href="/assets/css/mascot.css" />
     <link rel="stylesheet" href="/assets/css/terminal.css" />
+    <link rel="stylesheet" href="/assets/css/pull-cord.css" />
     ${i18nScripts}
     <script src="/assets/js/blog.js"></script>
+    <script src="/assets/js/pull-cord.js" defer></script>
     <script src="/assets/js/mascot.js" defer></script>
     <script src="/assets/js/terminal.js" defer></script>
     <script src="/assets/js/party.js" defer></script>${extraScripts}
@@ -524,13 +527,12 @@ ${JSON.stringify(jsonLd, null, 2).replace(/</g, '\\u003c')}
     <div class="blog-bar-backdrop" aria-hidden="true"></div>
     <header class="blog-bar">
       <nav class="blog-nav-brand">
-        <a class="blog-brand-link" href="${homeHref}" title="${homeTitle}">&lt; cotoo.dev</a>
+        <a class="blog-brand-link" href="${homeHref}" title="${homeTitle}">Gabriel Couto</a>
         <span class="blog-nav-slash">/</span>
         <a class="blog-brand-link" href="/blog/" title="${blogTitle}">blog</a>
       </nav>
       <div class="blog-bar-actions">
-        ${langBtn}<button class="font-toggle" id="fontToggle" type="button" title="${fontTitle}" aria-label="${fontTitle}">Aa</button>
-        <button class="theme-toggle" id="themeToggle" type="button" title="${themeTitle}" aria-label="${themeTitle}"></button>
+        ${langBtn}<button class="theme-toggle" id="themeToggle" type="button" title="${themeTitle}" aria-label="${themeTitle}"></button>
       </div>
     </header>
 ${content}
@@ -550,7 +552,7 @@ function pickRelated(current, posts, limit = 2) {
 }
 
 const RSS_ICON =
-  '<svg class="rss-icon" viewBox="0 0 12 12" width="14" height="14" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="1" width="5" height="1"/><rect x="0" y="2" width="7" height="1"/><rect x="5" y="3" width="3" height="1"/><rect x="6" y="4" width="3" height="1"/><rect x="0" y="5" width="3" height="1"/><rect x="7" y="5" width="3" height="1"/><rect x="0" y="6" width="5" height="1"/><rect x="8" y="6" width="2" height="1"/><rect x="3" y="7" width="3" height="1"/><rect x="9" y="7" width="2" height="1"/><rect x="4" y="8" width="2" height="1"/><rect x="9" y="8" width="2" height="1"/><rect x="5" y="9" width="2" height="1"/><rect x="9" y="9" width="2" height="1"/><rect x="0" y="10" width="2" height="1"/><rect x="5" y="10" width="2" height="1"/><rect x="9" y="10" width="2" height="1"/><rect x="0" y="11" width="2" height="1"/><rect x="5" y="11" width="2" height="1"/><rect x="9" y="11" width="2" height="1"/></svg>';
+  '<svg class="rss-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>';
 
 const feedLink = (label) =>
   `<a class="rss-link" href="/blog/rss.xml" type="application/rss+xml" title="Assinar o feed RSS do blog">${RSS_ICON}<span>${label}</span></a>`;
@@ -577,7 +579,7 @@ function renderRelatedHtml(related) {
   return `
       <aside class="post-related" aria-labelledby="relatedTitle">
         <hr />
-        <p class="related-title" id="relatedTitle">// continue lendo</p>
+        <p class="related-title" id="relatedTitle">Continue lendo</p>
         <ul class="related-list">
 ${items}
         </ul>
@@ -656,7 +658,7 @@ function renderIndexHtml(posts) {
         <p class="post-feed">${feedLink('rss')} <a class="tag" href="/blog/tag/" title="Ver todas as tags">#tags</a> <a class="tag" href="/now/" title="O que estou fazendo agora">/now</a> <a class="tag" href="/uses/" title="O que eu uso no dia a dia">/uses</a> <a class="tag" href="/colophon/" title="Como este site é feito">/colophon</a></p>
       </header>
       <div class="post-search" hidden>
-        <label class="post-search-label" for="postSearch">// buscar</label>
+        <label class="post-search-label" for="postSearch">Buscar</label>
         <input class="post-search-input" id="postSearch" type="search" placeholder="título, tag ou assunto" autocomplete="off" spellcheck="false" />
       </div>
       <p class="post-search-empty" id="postSearchEmpty" hidden>nenhum post encontrado</p>
@@ -737,8 +739,9 @@ ${items}
 
 function renderTagIndexHtml(tags) {
   const list = [...tags.values()].sort((a, b) => b.posts.length - a.posts.length || a.slug.localeCompare(b.slug));
+  // The count only shows where it tells tags apart: a row of "1" says nothing
   const chips = list
-    .map((t) => `<a class="tag" href="/blog/tag/${t.slug}/" title="${t.posts.length} ${t.posts.length === 1 ? 'post' : 'posts'}">${escapeHtml(t.name)} <span class="tag-count">${t.posts.length}</span></a>`)
+    .map((t) => `<a class="tag" href="/blog/tag/${t.slug}/" title="${t.posts.length} ${t.posts.length === 1 ? 'post' : 'posts'}">${escapeHtml(t.name)}${t.posts.length > 1 ? ` <span class="tag-count">${t.posts.length}</span>` : ''}</a>`)
     .join('\n          ');
   const description = 'Todas as tags dos posts de Gabriel Couto sobre back-end, infraestrutura e sistemas.';
   const content = `    <main class="blog-main">
@@ -971,23 +974,25 @@ const ERROR_PAGE = `<!doctype html>
     <meta name="theme-color" content="#121212" id="meta-theme-color" />
     <title>500 Erro | cotoo.dev</title>
     <meta name="robots" content="noindex, follow" />
-    <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
-    <link rel="preload" href="/assets/fonts/Tiny5-subset.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/img/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+    <link rel="preload" href="/assets/fonts/FamiljenGrotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/css/blog.css" />
+    <link rel="stylesheet" href="/assets/css/pull-cord.css" />
     <script src="/assets/js/i18n.js"></script>
     <script src="/assets/js/blog.js"></script>
+    <script src="/assets/js/pull-cord.js" defer></script>
   </head>
   <body class="page-404 reading-mode">
     <canvas id="pixel-transition" aria-hidden="true"></canvas>
     <div class="blog-bar-backdrop" aria-hidden="true"></div>
     <header class="blog-bar">
       <nav class="blog-nav-brand">
-        <a class="blog-brand-link" href="/" title="Voltar para cotoo.dev">&lt; cotoo.dev</a>
+        <a class="blog-brand-link" href="/" title="Voltar para cotoo.dev">Gabriel Couto</a>
         <span class="blog-nav-slash">/</span>
         <a class="blog-brand-link" href="/blog/" title="Ir para o início do blog">blog</a>
       </nav>
       <div class="blog-bar-actions">
-        <button class="font-toggle" id="fontToggle" type="button" title="Alternar fonte (Pixel / Leitura)" aria-label="Alternar fonte">Aa</button>
         <button class="theme-toggle" id="themeToggle" type="button" title="Alternar tema" aria-label="Alternar tema"></button>
       </div>
     </header>
@@ -1048,12 +1053,12 @@ async function handler(req, res) {
       const cacheKey = `__now_${pageLang}__`;
       const cached = memCache.get(cacheKey);
       const dirSig = getBlogDirSignature();
-      let nowHtml = cached && cached.hash === file.hash && cached.signature === dirSig.signature && cached.version === 'v7' ? cached.html : null;
+      let nowHtml = cached && cached.hash === file.hash && cached.signature === dirSig.signature && cached.version === 'v10' ? cached.html : null;
       if (!nowHtml) {
         const { meta, body } = parseFrontMatter(file.raw);
         const posts = getLocalPosts();
         nowHtml = renderNowHtml({ meta, html: await renderMarkdownWith(body, pageLang), latestPost: posts[0] || null }, pageLang);
-        memCache.set(cacheKey, { hash: file.hash, signature: dirSig.signature, version: 'v7', html: nowHtml });
+        memCache.set(cacheKey, { hash: file.hash, signature: dirSig.signature, version: 'v10', html: nowHtml });
       }
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
@@ -1072,11 +1077,11 @@ async function handler(req, res) {
       }
       const key = `__${pageName}_${pageLang}__`;
       const cached = memCache.get(key);
-      let pageHtml = cached && cached.hash === file.hash && cached.version === 'v5' ? cached.html : null;
+      let pageHtml = cached && cached.hash === file.hash && cached.version === 'v8' ? cached.html : null;
       if (!pageHtml) {
         const { meta, body } = parseFrontMatter(file.raw);
         pageHtml = renderPageHtml(pageName, { meta, html: await renderMarkdownWith(body, pageLang) }, pageLang);
-        memCache.set(key, { hash: file.hash, version: 'v5', html: pageHtml });
+        memCache.set(key, { hash: file.hash, version: 'v8', html: pageHtml });
       }
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
@@ -1118,7 +1123,7 @@ async function handler(req, res) {
     }
 
     const redis = await getRedisClient();
-    const TEMPLATE_VERSION = 'v31';
+    const TEMPLATE_VERSION = 'v36';
     // Related posts depend on the whole folder, so post caches are tied to its signature too
     const dirSig = getBlogDirSignature();
 

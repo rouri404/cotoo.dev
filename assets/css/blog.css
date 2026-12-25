@@ -1,73 +1,69 @@
-/* Tiny5 (OFL), Latin subset of assets/fonts/Tiny5-Regular.ttf, self-hosted */
+/* Familjen Grotesk (OFL), Latin subset, self-hosted */
 @font-face {
-  font-family: "Tiny5";
-  src: url("../fonts/Tiny5-subset.woff2") format("woff2");
-  font-weight: 400;
+  font-family: "Familjen Grotesk";
+  src: url("../fonts/FamiljenGrotesk-latin.woff2") format("woff2");
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
 
 :root,
 [data-theme="light"] {
-  --bg-color: #e3ecd7;
-  --term-bg: #d3e1c4;
-  --text-color: #1c2e1c;
-  --prose-color: #1c2e1c;
-  --code-bg: rgba(28, 46, 28, 0.07);
-  --rule-color: rgba(28, 46, 28, 0.3);
-  --inline-code-bg: rgba(28, 46, 28, 0.09);
-  --code-header-bg: rgba(28, 46, 28, 0.06);
-  --code-comment-color: #4f6450;
+  --bg-color: #f1f1f0;
+  --term-bg: #e4e4e2;
+  --text-color: #1c1c1d;
+  --prose-color: #1c1c1d;
+  --code-bg: rgba(28, 28, 29, 0.07);
+  --rule-color: rgba(28, 28, 29, 0.3);
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-l: 14px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --inline-code-bg: rgba(28, 28, 29, 0.09);
+  --code-header-bg: rgba(28, 28, 29, 0.06);
+  --code-comment-color: #5f5f5c;
   --code-kw: #7a4d00;
   --code-str: #1f6b2c;
   --code-fn: #00636b;
   --code-num: #a3400f;
   --code-var: #6b3fa0;
   --code-key: #0b5a8f;
-  --mermaid-surface: #d5dfca;
-  --bg-rgb: 227, 236, 215;
-  --toc-active: #2d7a2d;
-  --table-head-bg: #b7d3a6;
-  --table-first-bg: rgba(77, 154, 77, 0.16);
-  --table-stripe-bg: rgba(77, 154, 77, 0.07);
-  --table-hover-bg: rgba(77, 154, 77, 0.22);
+  --mermaid-surface: #e0e0dd;
+  --bg-rgb: 241, 241, 240;
+  --toc-active: #1f7a3d;
+  --table-head-bg: #dcdcd9;
 
   --callout-note-color: #0a4f96;
   --callout-note-border: #2f7fd1;
   --callout-note-bg: rgba(47, 127, 209, 0.1);
-  --callout-note-header-bg: rgba(47, 127, 209, 0.18);
 
   --callout-tip-color: #195c24;
   --callout-tip-border: #3c9a4c;
   --callout-tip-bg: rgba(60, 154, 76, 0.1);
-  --callout-tip-header-bg: rgba(60, 154, 76, 0.2);
 
   --callout-important-color: #5a2fa8;
   --callout-important-border: #8a5cdb;
   --callout-important-bg: rgba(138, 92, 219, 0.1);
-  --callout-important-header-bg: rgba(138, 92, 219, 0.18);
 
   --callout-warning-color: #6b4300;
   --callout-warning-border: #c48a12;
   --callout-warning-bg: rgba(196, 138, 18, 0.14);
-  --callout-warning-header-bg: rgba(196, 138, 18, 0.26);
 
   --callout-caution-color: #9c211a;
   --callout-caution-border: #d1453b;
   --callout-caution-bg: rgba(209, 69, 59, 0.1);
-  --callout-caution-header-bg: rgba(209, 69, 59, 0.18);
 }
 
 [data-theme="dark"] {
   --bg-color: #121212;
-  --term-bg: #0b140b;
-  --text-color: #8fbc8b;
-  --prose-color: #8fbc8b;
+  --term-bg: #0b0b0c;
+  --text-color: #e6e6e3;
+  --prose-color: #e6e6e3;
   --code-bg: rgba(255, 255, 255, 0.07);
-  --rule-color: rgba(143, 188, 139, 0.3);
+  --rule-color: rgba(230, 230, 227, 0.3);
   --inline-code-bg: rgba(255, 255, 255, 0.1);
   --code-header-bg: rgba(255, 255, 255, 0.04);
-  --code-comment-color: #84a083;
+  --code-comment-color: #9a9a96;
   --code-kw: #e6c06f;
   --code-str: #c5e8a8;
   --code-fn: #7fd1c7;
@@ -76,36 +72,28 @@
   --code-key: #8cc8f0;
   --mermaid-surface: #232323;
   --bg-rgb: 18, 18, 18;
-  --toc-active: #b9e4b4;
-  --table-head-bg: rgba(143, 188, 139, 0.24);
-  --table-first-bg: rgba(143, 188, 139, 0.1);
-  --table-stripe-bg: rgba(143, 188, 139, 0.07);
-  --table-hover-bg: rgba(143, 188, 139, 0.16);
+  --toc-active: #6fcf8a;
+  --table-head-bg: rgba(230, 230, 227, 0.24);
 
   --callout-note-color: #58a6ff;
   --callout-note-border: #388bfd;
   --callout-note-bg: rgba(56, 139, 253, 0.1);
-  --callout-note-header-bg: rgba(56, 139, 253, 0.2);
 
-  --callout-tip-color: #8fbc8b;
-  --callout-tip-border: #8fbc8b;
-  --callout-tip-bg: rgba(143, 188, 139, 0.1);
-  --callout-tip-header-bg: rgba(143, 188, 139, 0.2);
+  --callout-tip-color: #7cc48a;
+  --callout-tip-border: #7cc48a;
+  --callout-tip-bg: rgba(124, 196, 138, 0.1);
 
   --callout-important-color: #bc8cff;
   --callout-important-border: #a371f7;
   --callout-important-bg: rgba(163, 113, 247, 0.1);
-  --callout-important-header-bg: rgba(163, 113, 247, 0.2);
 
   --callout-warning-color: #e3b341;
   --callout-warning-border: #d29922;
   --callout-warning-bg: rgba(210, 153, 34, 0.1);
-  --callout-warning-header-bg: rgba(210, 153, 34, 0.2);
 
   --callout-caution-color: #ff7b72;
   --callout-caution-border: #f85149;
   --callout-caution-bg: rgba(248, 81, 73, 0.1);
-  --callout-caution-header-bg: rgba(248, 81, 73, 0.2);
 }
 
 * {
@@ -120,7 +108,7 @@ body {
   margin: 0;
   background-color: var(--bg-color);
   color: var(--text-color);
-  font-family: "Tiny5", sans-serif;
+  font-family: "Familjen Grotesk", sans-serif;
   min-height: 100vh;
 }
 
@@ -133,6 +121,17 @@ a {
   color: inherit;
 }
 
+.blog-bar :focus-visible,
+.blog-main :focus-visible {
+  outline: 2px solid var(--toc-active);
+  outline-offset: 3px;
+}
+
+.blog-bar .theme-toggle:focus-visible {
+  outline: 2px dashed var(--text-color);
+  outline-offset: 6px;
+}
+
 /* Header background blocker to prevent scrolled article content from bleeding through */
 .blog-bar-backdrop {
   position: fixed;
@@ -141,7 +140,7 @@ a {
   right: 0;
   height: var(--bar-height, 58px);
   background: var(--bg-color);
-  border-bottom: 2px solid var(--rule-color);
+  border-bottom: 1px solid transparent;
   z-index: 2;
   pointer-events: none;
 }
@@ -156,7 +155,14 @@ a {
   justify-content: space-between;
   padding: 1rem 2rem;
   background: var(--bg-color);
-  border-bottom: 2px solid var(--rule-color);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.25s ease;
+}
+
+/* The line only shows once there is text passing beneath the header (class set by blog.js) */
+.blog-bar.is-scrolled,
+.blog-bar-backdrop:has(+ .is-scrolled) {
+  border-bottom-color: var(--rule-color);
 }
 
 body.is-transitioning *,
@@ -227,31 +233,32 @@ body.is-transitioning .blog-bar {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1.1rem;
+  font-size: 1rem;
 }
 
 .blog-brand-link {
   text-decoration: none;
   color: var(--text-color);
-  opacity: 0.85;
-  transition: transform 0.15s steps(3), opacity 0.15s;
+  font-weight: 500;
+  transition: color 0.2s ease;
   position: relative;
+}
+
+.blog-nav-slash ~ .blog-brand-link {
+  font-weight: 400;
+  opacity: 0.7;
 }
 
 .blog-brand-link::after {
   content: "";
   position: absolute;
-  inset: -4px;
-  pointer-events: auto;
-  transform: translateY(2px);
+  inset: -10px -4px;
 }
 
 .blog-brand-link:hover,
-.blog-brand-link:focus-visible {
+.blog-nav-slash ~ .blog-brand-link:hover {
+  color: var(--accent);
   opacity: 1;
-  transform: translateY(-2px);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .blog-nav-slash {
@@ -265,7 +272,6 @@ body.is-transitioning .blog-bar {
 }
 
 .lang-toggle,
-.font-toggle,
 .theme-toggle {
   background: transparent;
   border: none;
@@ -275,31 +281,17 @@ body.is-transitioning .blog-bar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.15s steps(3);
+  transition: transform 0.15s ease-out;
   position: relative;
   line-height: 1;
   text-decoration: none;
 }
 
 .lang-toggle {
-  font-family: "Tiny5", sans-serif;
-  font-size: 1.35rem;
+  font-family: "Familjen Grotesk", sans-serif;
+  font-size: 1rem;
   font-weight: 400;
-  letter-spacing: 0.04em;
-}
-
-.font-toggle {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 1.15rem;
-  font-weight: 600;
   letter-spacing: 0;
-}
-
-body.reading-mode .font-toggle {
-  font-family: "Tiny5", sans-serif;
-  font-size: 1.45rem;
-  font-weight: 400;
-  letter-spacing: 0.04em;
 }
 
 .theme-toggle {
@@ -308,45 +300,33 @@ body.reading-mode .font-toggle {
 }
 
 .lang-toggle::after,
-.font-toggle::after,
 .theme-toggle::after {
   content: "";
   position: absolute;
   inset: -6px;
-  transition: transform 0.15s steps(3);
+  transition: transform 0.15s ease-out;
 }
 
 .lang-toggle:hover,
-.font-toggle:hover,
 .theme-toggle:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
 }
 
 .lang-toggle:hover::after,
-.font-toggle:hover::after,
 .theme-toggle:hover::after {
-  transform: translateY(4px);
-}
-
-.lang-toggle:focus-visible,
-.font-toggle:focus-visible,
-.theme-toggle:focus-visible {
-  outline: 2px dashed var(--text-color);
-  outline-offset: 6px;
+  transform: translateY(2px);
 }
 
 .lang-toggle:active,
-.font-toggle:active,
 .theme-toggle:active {
   transform: translateY(2px);
-  transition: transform 0.05s steps(2);
+  transition: transform 0.05s ease-out;
 }
 
 .lang-toggle:active::after,
-.font-toggle:active::after,
 .theme-toggle:active::after {
   transform: translateY(-2px);
-  transition: transform 0.05s steps(2);
+  transition: transform 0.05s ease-out;
 }
 
 /* Page entrance animation */
@@ -377,22 +357,24 @@ body.reading-mode .font-toggle {
 }
 
 .crumbs {
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
   opacity: 0.72;
   margin-bottom: 1.5rem;
 }
 
 .post-header h1 {
-  font-size: clamp(2rem, 6vw, 3.2rem);
-  font-weight: 400;
-  letter-spacing: 0.04em;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
   line-height: 1.15;
+  text-wrap: balance;
   margin: 0 0 1rem;
 }
 
 .post-meta {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
   opacity: 0.75;
 }
 
@@ -403,23 +385,33 @@ body.reading-mode .font-toggle {
   gap: 0.5rem;
 }
 
-.tag {
-  border: 2px solid var(--text-color);
-  padding: 0.15rem 0.55rem;
-  font-size: 0.9rem;
+.tag,
+.rss-link {
+  border: 1px solid var(--rule-color);
+  padding: 0.2rem 0.6rem;
+  font-size: 0.875rem;
   text-decoration: none;
+  border-radius: var(--radius-s);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .tag:hover,
-.tag:focus-visible {
+.rss-link:hover {
   background: var(--text-color);
+  border-color: var(--text-color);
   color: var(--bg-color);
+}
+
+/* The links of the 404 and 500 pages are tags inside .prose, which underlines its links */
+.prose .tag {
+  line-height: 1.25;
+  text-decoration: none;
 }
 
 .post-header {
   padding-bottom: 2rem;
   margin-bottom: 2rem;
-  border-bottom: 2px solid var(--rule-color);
+  border-bottom: 1px solid var(--rule-color);
 }
 
 /* Index search */
@@ -430,19 +422,19 @@ body.reading-mode .font-toggle {
 .post-search-label {
   display: block;
   margin-bottom: 0.5rem;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   opacity: 0.72;
 }
 
 .post-search-input {
   width: 100%;
   padding: 0.6rem 0.9rem;
-  border: 2px solid var(--rule-color);
-  border-radius: 0;
+  border: 1px solid var(--rule-color);
+  border-radius: var(--radius-m);
   background: transparent;
   color: var(--text-color);
   font-family: inherit;
-  font-size: 1.1rem;
+  font-size: 1rem;
   outline: none;
   -webkit-appearance: none;
   appearance: none;
@@ -458,8 +450,9 @@ body.reading-mode .font-toggle {
 }
 
 .post-search-input:focus {
+  outline: none;
   border-color: var(--text-color);
-  box-shadow: 4px 4px 0 var(--rule-color);
+  box-shadow: 0 0 0 3px var(--rule-color);
 }
 
 .post-search-input::-webkit-search-cancel-button {
@@ -493,18 +486,19 @@ body.reading-mode .font-toggle {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .post-card {
   display: block;
   text-decoration: none;
-  padding: 1.25rem 1.5rem;
-  border: 2px solid var(--text-color);
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--rule-color);
   background: transparent;
   color: var(--text-color);
   position: relative;
-  transition: transform 0.12s steps(2), box-shadow 0.12s steps(2), background-color 0.12s, color 0.12s;
+  transition: transform 0.35s var(--ease), background-color 0.2s ease, border-color 0.2s ease;
+  border-radius: var(--radius-l);
 }
 
 .post-list li[hidden] {
@@ -527,32 +521,40 @@ body.reading-mode .font-toggle {
   position: absolute;
   inset: -6px;
   pointer-events: auto;
+  transition: transform 0.35s var(--ease);
 }
 
 .post-card:hover,
 .post-card:focus-visible {
-  background: var(--text-color);
-  color: var(--bg-color);
-  box-shadow: 4px 4px 0 var(--rule-color);
-  transform: translate(-2px, -2px);
+  background: color-mix(in srgb, var(--text-color) 7%, transparent);
+  border-color: var(--text-color);
+  transform: translateY(-2px);
+}
+
+.post-card:hover::after,
+.post-card:focus-visible::after {
+  transform: translateY(2px);
 }
 
 .post-card-title {
   display: block;
-  font-size: 1.6rem;
-  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  margin-bottom: 0.35rem;
 }
 
 .post-card-desc,
 .post-card-meta {
   display: block;
-  font-size: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
   opacity: 0.85;
 }
 
 .post-card-meta {
-  margin-top: 0.75rem;
-  font-size: 0.9rem;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
   opacity: 0.7;
 }
 
@@ -563,7 +565,7 @@ body.reading-mode .font-toggle {
 
 .post-related > hr {
   border: none;
-  border-top: 2px solid var(--rule-color);
+  border-top: 1px solid var(--rule-color);
   margin: 0 0 2rem;
 }
 
@@ -579,11 +581,11 @@ body.reading-mode .font-toggle {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .related-list .post-card-title {
-  font-size: 1.35rem;
+  font-size: 1.125rem;
 }
 
 /* RSS feed link, on the index header and after each post */
@@ -604,17 +606,6 @@ body.reading-mode .font-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  border: 2px solid var(--text-color);
-  padding: 0.15rem 0.6rem;
-  font-size: 0.9rem;
-  text-decoration: none;
-}
-
-.rss-link:hover,
-.rss-link:focus-visible {
-  background: var(--text-color);
-  color: var(--bg-color);
-  outline: none;
 }
 
 .rss-icon {
@@ -654,7 +645,7 @@ body.reading-mode .font-toggle {
   grid-template-columns: 8.5rem 1fr;
   align-items: baseline;
   gap: 0.75rem;
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -693,7 +684,7 @@ body.reading-mode .font-toggle {
 
 .now-edu-meta {
   opacity: 0.75;
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
 }
 
 .now-edu-bar {
@@ -720,20 +711,20 @@ body.reading-mode .font-toggle {
   }
 }
 
-/* Prose: Default authentic retro pixel font (Tiny5) */
+/* Prose */
 .prose {
   color: var(--prose-color);
-  font-family: "Tiny5", sans-serif;
+  font-family: "Familjen Grotesk", sans-serif;
   font-size: 1.25rem;
   line-height: 1.6;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   overflow-wrap: break-word;
 }
 
-/* Reading mode toggle (Clean modern sans-serif) */
+/* Reading size, set on every page */
 body.reading-mode .prose {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 1.05rem;
+  font-family: "Familjen Grotesk", system-ui, sans-serif;
+  font-size: 1rem;
   line-height: 1.75;
   letter-spacing: normal;
 }
@@ -741,28 +732,33 @@ body.reading-mode .prose {
 .prose h2,
 .prose h3,
 .prose h4 {
-  font-family: "Tiny5", sans-serif;
-  font-weight: 400;
+  font-family: "Familjen Grotesk", sans-serif;
+  font-weight: 500;
   color: var(--text-color);
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   line-height: 1.2;
   scroll-margin-top: 5rem;
 }
 
 .prose h2 {
-  font-size: 2.1rem;
+  font-size: 1.5rem;
   margin: 3.5rem 0 1rem;
   padding-bottom: 0.5rem;
-  border-bottom: 2px solid var(--rule-color);
+  border-bottom: 1px solid var(--rule-color);
+}
+
+/* The page header already leaves the space above the first heading */
+.prose > h2:first-child {
+  margin-top: 0;
 }
 
 .prose h3 {
-  font-size: 1.6rem;
+  font-size: 1.25rem;
   margin: 2.5rem 0 0.75rem;
 }
 
 .prose h4 {
-  font-size: 1.3rem;
+  font-size: 1.0625rem;
   margin: 2rem 0 0.5rem;
 }
 
@@ -828,9 +824,12 @@ body.reading-mode .prose {
   margin-top: 2.5rem;
 }
 
+/* A "---" right before a heading would draw a second line above the heading's own */
 .post-section > hr:last-child,
-.post-subsection > hr:last-child {
-  margin-bottom: 0;
+.post-subsection > hr:last-child,
+.prose > hr:has(+ h2),
+.prose > hr:has(+ .post-section) {
+  display: none;
 }
 
 .post-section > h2,
@@ -888,12 +887,16 @@ body.reading-mode .prose {
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--rule-color) transparent;
+    /* A list taller than the window fades out instead of being cut; the padding keeps the last item clear of the fade */
+    padding-bottom: 2rem;
+    -webkit-mask-image: linear-gradient(to top, transparent, #000 2rem);
+    mask-image: linear-gradient(to top, transparent, #000 2rem);
   }
 }
 
 .toc-title {
   margin: 0 0 0.75rem;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   opacity: 0.72;
 }
 
@@ -901,7 +904,7 @@ body.reading-mode .prose {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-left: 2px solid var(--rule-color);
+  border-left: 1px solid var(--rule-color);
 }
 
 .toc-item {
@@ -910,10 +913,10 @@ body.reading-mode .prose {
 
 .toc-item a {
   display: block;
-  margin-left: -2px;
+  margin-left: -1px;
   padding: 0.25rem 0.5rem 0.25rem 0.9rem;
   border-left: 2px solid transparent;
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
   line-height: 1.3;
   text-decoration: none;
   opacity: 0.72;
@@ -922,12 +925,17 @@ body.reading-mode .prose {
 
 .toc-item-h3 a {
   padding-left: 1.7rem;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 
 .toc-item a:hover,
-.toc-item a:focus-visible {
+.blog-main .toc-item a:focus-visible {
   opacity: 1;
+}
+
+/* The list scrolls and would cut the sides of a ring drawn outside */
+.blog-main .toc-item a:focus-visible {
+  outline-offset: -2px;
 }
 
 .toc-item a.is-active {
@@ -942,7 +950,7 @@ body.reading-mode .prose {
   position: absolute;
   left: 0;
   width: 0;
-  bottom: -2px;
+  bottom: -1px;
   height: 2px;
   background: var(--toc-active);
   pointer-events: none;
@@ -997,12 +1005,23 @@ body.is-transitioning .reading-progress {
   margin-bottom: 0.35rem;
 }
 
-.prose a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.prose p,
+.prose li {
+  text-wrap: pretty;
 }
 
-/* Tiny5 has one weight, so its emphasis is a marker instead of a synthesized bold */
+.prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
 .prose strong {
   font-weight: 400;
   background: color-mix(in srgb, var(--text-color) 16%, transparent);
@@ -1015,7 +1034,7 @@ body.reading-mode .prose strong {
 
 .prose hr {
   border: none;
-  border-top: 2px solid var(--rule-color);
+  border-top: 1px solid var(--rule-color);
   margin: 2.5rem 0;
 }
 
@@ -1026,13 +1045,19 @@ body.reading-mode .prose strong {
   background: var(--inline-code-bg);
   color: var(--text-color);
   border: none !important;
-  padding: 0.05em 0.35em;
-  margin: 0 0.15em;
-  border-radius: 0;
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-s);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .prose th code {
   background: transparent;
+}
+
+/* Tables scroll sideways, so a name such as "us-east-1" never has to break */
+.prose td code {
+  white-space: nowrap;
 }
 
 /* Inline code in Reading Mode */
@@ -1044,8 +1069,10 @@ body.reading-mode .prose :not(pre) > code {
 /* Terminal / Code blocks */
 .code-block {
   margin: 1.6rem 0;
-  border: 2px solid var(--rule-color);
+  border: 1px solid var(--rule-color);
   background: var(--code-bg);
+  border-radius: var(--radius-m);
+  overflow: hidden;
 }
 
 .code-header {
@@ -1054,33 +1081,34 @@ body.reading-mode .prose :not(pre) > code {
   justify-content: space-between;
   padding: 0.4rem 0.85rem;
   background: var(--code-header-bg);
-  border-bottom: 2px solid var(--rule-color);
-  font-family: "Tiny5", sans-serif;
-  font-size: 0.95rem;
+  border-bottom: 1px solid var(--rule-color);
+  font-family: "Familjen Grotesk", sans-serif;
+  font-size: 0.9375rem;
 }
 
 .code-lang {
   opacity: 0.75;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .copy-btn,
 .mermaid-toggle {
   background: transparent;
   border: 1px solid var(--rule-color);
+  border-radius: var(--radius-s);
   padding: 0.2rem 0.55rem;
   color: var(--text-color);
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   line-height: 1;
   cursor: pointer;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   opacity: 0.85;
   position: relative;
-  transition: transform 0.08s steps(2), background-color 0.08s, color 0.08s, border-color 0.08s, opacity 0.15s;
+  transition: transform 0.08s ease-out, background-color 0.08s, color 0.08s, border-color 0.08s, opacity 0.15s;
 }
 
 .copy-btn::after,
@@ -1088,7 +1116,7 @@ body.reading-mode .prose :not(pre) > code {
   content: "";
   position: absolute;
   inset: -5px;
-  transition: transform 0.08s steps(2);
+  transition: transform 0.08s ease-out;
 }
 
 .copy-btn:hover,
@@ -1143,20 +1171,20 @@ body.reading-mode .prose :not(pre) > code {
   border: none !important;
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--text-color) rgba(0, 0, 0, 0.15);
+  scrollbar-color: var(--rule-color) transparent;
 }
 
 /* Sleek custom scrollbars: remove native ugly arrow buttons and bulky track */
 .code-block pre::-webkit-scrollbar,
 .table-wrap::-webkit-scrollbar {
   height: 6px;
-  background: rgba(0, 0, 0, 0.2);
+  background: transparent;
 }
 
 .code-block pre::-webkit-scrollbar-thumb,
 .table-wrap::-webkit-scrollbar-thumb {
-  background: var(--text-color);
-  border-radius: 0;
+  background: var(--rule-color);
+  border-radius: 3px;
 }
 
 .code-block pre::-webkit-scrollbar-button,
@@ -1172,10 +1200,10 @@ body.reading-mode .prose :not(pre) > code {
   background: none !important;
   padding: 0 !important;
   margin: 0 !important;
-  font-family: "Tiny5", monospace;
-  font-size: 1.15rem;
+  font-family: "Familjen Grotesk", monospace;
+  font-size: 1.125rem;
   line-height: 1.5;
-  letter-spacing: 0.03em;
+  letter-spacing: 0;
   tab-size: 2;
   white-space: pre;
   color: var(--text-color);
@@ -1184,7 +1212,7 @@ body.reading-mode .prose :not(pre) > code {
 /* Code blocks in Reading Mode */
 body.reading-mode .code-block pre code {
   font-family: ui-monospace, SFMono-Regular, "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
-  font-size: 0.94rem;
+  font-size: 0.9375rem;
   line-height: 1.6;
   letter-spacing: normal;
 }
@@ -1207,27 +1235,31 @@ body.reading-mode .code-block pre code {
 .prose blockquote {
   margin: 0 0 1.2rem;
   padding: 0.25rem 1.25rem;
-  border-left: 4px solid var(--rule-color);
+  border-left: 2px solid var(--rule-color);
   opacity: 0.9;
+}
+
+.prose blockquote > :last-child {
+  margin-bottom: 0;
 }
 
 /* GitHub-style alerts / Callouts */
 .callout {
   margin: 1.6rem 0;
-  border: 2px solid var(--callout-border);
+  border: 1px solid color-mix(in srgb, var(--callout-border) 45%, transparent);
   background-color: var(--callout-bg);
+  border-radius: var(--radius-m);
+  overflow: hidden;
 }
 
 .callout-header {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.5rem 0.85rem;
-  background-color: var(--callout-header-bg);
-  border-bottom: 2px solid var(--callout-border);
+  padding: 0.9rem 1rem 0;
   color: var(--callout-color);
-  font-family: "Tiny5", sans-serif;
-  font-size: 1.05rem;
+  font-family: "Familjen Grotesk", sans-serif;
+  font-size: 1rem;
   line-height: 1;
 }
 
@@ -1237,15 +1269,15 @@ body.reading-mode .code-block pre code {
 }
 
 .callout-title {
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .callout-body {
-  padding: 0.85rem 1rem;
+  padding: 0.4rem 1rem 0.85rem;
   color: var(--prose-color);
 }
 
-.callout-body p:last-child {
+.callout-body > :last-child {
   margin-bottom: 0;
 }
 
@@ -1253,83 +1285,84 @@ body.reading-mode .code-block pre code {
   --callout-color: var(--callout-note-color);
   --callout-border: var(--callout-note-border);
   --callout-bg: var(--callout-note-bg);
-  --callout-header-bg: var(--callout-note-header-bg);
 }
 
 .callout-tip {
   --callout-color: var(--callout-tip-color);
   --callout-border: var(--callout-tip-border);
   --callout-bg: var(--callout-tip-bg);
-  --callout-header-bg: var(--callout-tip-header-bg);
 }
 
 .callout-important {
   --callout-color: var(--callout-important-color);
   --callout-border: var(--callout-important-border);
   --callout-bg: var(--callout-important-bg);
-  --callout-header-bg: var(--callout-important-header-bg);
 }
 
 .callout-warning {
   --callout-color: var(--callout-warning-color);
   --callout-border: var(--callout-warning-border);
   --callout-bg: var(--callout-warning-bg);
-  --callout-header-bg: var(--callout-warning-header-bg);
 }
 
 .callout-caution {
   --callout-color: var(--callout-caution-color);
   --callout-border: var(--callout-caution-border);
   --callout-bg: var(--callout-caution-bg);
-  --callout-header-bg: var(--callout-caution-header-bg);
 }
 
 .table-wrap {
   overflow-x: auto;
-  margin: 0 0 1.4rem;
+  margin: 1.6rem 0;
+  border: 1px solid var(--rule-color);
+  border-radius: var(--radius-m);
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-color) transparent;
 }
 
 .prose table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 1.05rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
 }
 
 body.reading-mode .prose table {
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
 }
 
 .prose th,
 .prose td {
-  border: 2px solid var(--rule-color);
-  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--rule-color);
+  padding: 0.6rem 0.85rem;
   text-align: left;
   vertical-align: top;
 }
 
+.prose tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Column alignment asked for in the markdown (":---:" and "---:") */
+.prose :is(th, td)[align="center"] {
+  text-align: center;
+}
+
+.prose :is(th, td)[align="right"] {
+  text-align: right;
+}
+
 .prose th {
-  font-family: "Tiny5", sans-serif;
+  font-family: "Familjen Grotesk", sans-serif;
   font-weight: 400;
   color: var(--text-color);
   background: var(--table-head-bg);
-  border-bottom-color: var(--text-color);
 }
 
 body.reading-mode .prose th {
   font-family: inherit;
   font-weight: 600;
-}
-
-.prose tbody tr:nth-child(even) td {
-  background: var(--table-stripe-bg);
-}
-
-.prose tbody td:first-child {
-  background: var(--table-first-bg);
-}
-
-.prose tbody tr:hover td {
-  background: var(--table-hover-bg);
 }
 
 .prose img {
@@ -1354,24 +1387,27 @@ body.reading-mode .prose th {
 
 .post-figure figcaption {
   margin-top: 0.75rem;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   line-height: 1.4;
   text-align: center;
   color: var(--text-color);
   opacity: 0.75;
 }
 
-.table-wrap:focus-visible,
+/* Their blocks clip what goes past the edge, so the ring is drawn inside */
+.code-block pre:focus-visible,
 .mermaid-stage:focus-visible {
-  outline: 2px solid var(--text-color);
-  outline-offset: 2px;
+  outline-offset: -3px;
+  border-radius: var(--radius-m);
 }
 
 /* Mermaid diagrams (rendered by mermaid-block.js) */
 .mermaid-block {
   margin: 1.6rem 0;
-  border: 2px solid var(--rule-color);
+  border: 1px solid var(--rule-color);
   background: var(--code-bg);
+  border-radius: var(--radius-m);
+  overflow: hidden;
 }
 
 .mermaid-header {
@@ -1380,35 +1416,14 @@ body.reading-mode .prose th {
   justify-content: space-between;
   padding: 0.4rem 0.85rem;
   background: var(--code-header-bg);
-  border-bottom: 2px solid var(--rule-color);
-  font-family: "Tiny5", sans-serif;
-  font-size: 0.95rem;
+  border-bottom: 1px solid var(--rule-color);
+  font-family: "Familjen Grotesk", sans-serif;
+  font-size: 0.9375rem;
 }
 
 .mermaid-label {
   opacity: 0.75;
-  letter-spacing: 0.04em;
-}
-
-.mermaid-toggle {
-  background: transparent;
-  border: 1px solid var(--rule-color);
-  padding: 0.2rem 0.55rem;
-  color: var(--text-color);
-  font-family: inherit;
-  font-size: 0.85rem;
-  line-height: 1;
-  cursor: pointer;
-  letter-spacing: 0.04em;
-  opacity: 0.85;
-  position: relative;
-  transition: transform 0.08s steps(2), background-color 0.08s, color 0.08s, border-color 0.08s, opacity 0.15s;
-}
-
-.mermaid-toggle::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
+  letter-spacing: 0;
 }
 
 .mermaid-block[data-state="idle"] .mermaid-toggle,
@@ -1421,17 +1436,17 @@ body.reading-mode .prose th {
   padding: 1.1rem 1.25rem;
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--text-color) rgba(0, 0, 0, 0.15);
+  scrollbar-color: var(--rule-color) transparent;
 }
 
 .mermaid-stage::-webkit-scrollbar {
   height: 6px;
-  background: rgba(0, 0, 0, 0.2);
+  background: transparent;
 }
 
 .mermaid-stage::-webkit-scrollbar-thumb {
-  background: var(--text-color);
-  border-radius: 0;
+  background: var(--rule-color);
+  border-radius: 3px;
 }
 
 .mermaid-stage::-webkit-scrollbar-button {
@@ -1457,8 +1472,8 @@ body.reading-mode .prose th {
   border: none !important;
   background: none !important;
   padding: 0 !important;
-  font-family: "Tiny5", monospace;
-  font-size: 1.05rem;
+  font-family: "Familjen Grotesk", monospace;
+  font-size: 1rem;
   line-height: 1.5;
   white-space: pre;
   color: var(--text-color);
@@ -1466,12 +1481,15 @@ body.reading-mode .prose th {
 
 body.reading-mode .mermaid-source code {
   font-family: ui-monospace, SFMono-Regular, "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
 .mermaid-block[data-state="ready"]:not([data-view="code"]) .mermaid-canvas,
 .mermaid-block[data-state="loading"]:not([data-view="code"]) .mermaid-canvas {
   display: block;
+}
+
+.mermaid-block[data-state="loading"] .mermaid-canvas {
   min-height: 4rem;
 }
 
@@ -1482,16 +1500,15 @@ body.reading-mode .mermaid-source code {
 
 .mermaid-block[data-state="loading"] .mermaid-canvas:empty::before {
   content: "renderizando...";
-  font-family: "Tiny5", sans-serif;
+  font-family: "Familjen Grotesk", sans-serif;
   opacity: 0.6;
 }
 
+/* mermaid-block.js sets the smallest width at which each diagram can still be read; past it, the stage scrolls */
 .mermaid-canvas svg {
   display: block;
   margin: 0 auto;
-  min-width: 520px;
   height: auto;
-  shape-rendering: crispEdges;
 }
 
 /* Theme colors are painted via CSS so diagrams follow the dithered theme switch */
@@ -1593,18 +1610,40 @@ body.reading-mode .mermaid-source code {
   }
 
   .prose {
-    font-size: 1.15rem;
+    font-size: 1.125rem;
   }
 
   .prose h2 {
-    font-size: 1.7rem;
+    font-size: 1.5rem;
   }
 
   .post-subsection > h3 {
     position: static;
     background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  /* Not sticky here, so it needs no painted background: without a positioned h3 the layers would cover the whole page */
+  body.is-transitioning .post-subsection > h3::before,
+  body.is-transitioning .post-subsection > h3::after {
+    display: none;
+  }
+
+  .tag,
+  .rss-link {
+    padding: 0.4rem 0.7rem;
+  }
+
+  .prose th,
+  .prose td {
+    padding-inline: 0.65rem;
+  }
+
+  /* From three columns on, scroll sideways rather than squeeze each one to a word per line */
+  .prose table:has(th:nth-child(3)) {
+    width: max-content;
+    min-width: 100%;
+    max-width: 36rem;
   }
 }
 
@@ -1659,10 +1698,12 @@ body.reading-mode .mermaid-source code {
   box-sizing: border-box;
   width: min(1100px, calc(100vw - 32px));
   height: min(760px, calc(100vh - var(--bar-height, 58px) - 32px));
-  border: 2px solid var(--text-color);
+  max-height: calc(100vh - var(--bar-height, 58px) - 32px);
+  border: 1px solid var(--rule-color);
+  border-radius: var(--radius-l);
   background: var(--bg-color);
   color: var(--text-color);
-  font-family: "Tiny5", sans-serif;
+  font-family: "Familjen Grotesk", sans-serif;
   outline: none;
   translate: -50% -50%;
   scale: 0.94;
@@ -1681,37 +1722,42 @@ body.reading-mode .mermaid-source code {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
 }
 
 .mermaid-zoom-title {
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   opacity: 0.75;
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
 }
 
 .mermaid-zoom-tools {
   display: flex;
-  gap: 0.4rem;
+  flex: none;
+  gap: 0.25rem;
 }
 
 .mermaid-zoom-btn {
-  min-width: 1.9rem;
-  height: 1.9rem;
-  padding: 0 0.4rem;
-  border: 2px solid currentColor;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-m);
   background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.9rem;
-  line-height: 1;
+  color: var(--text-color);
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
-.mermaid-zoom-btn:hover,
+.mermaid-zoom-btn:hover {
+  background: var(--inline-code-bg);
+}
+
 .mermaid-zoom-btn:focus-visible {
-  background: var(--text-color);
-  color: var(--bg-color);
+  outline: 2px solid var(--toc-active);
+  outline-offset: -2px;
 }
 
 .mermaid-zoom-stage {
@@ -1719,6 +1765,8 @@ body.reading-mode .mermaid-source code {
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  border-top: 1px solid var(--rule-color);
+  border-radius: 0 0 var(--radius-l) var(--radius-l);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -1755,10 +1803,11 @@ body.is-transitioning .mermaid-zoom {
   content: "";
   display: none;
   position: absolute;
-  inset: -2px;
+  inset: -1px;
   z-index: -1;
   box-sizing: border-box;
-  border: 2px solid;
+  border: 1px solid;
+  border-radius: inherit;
   pointer-events: none;
 }
 
@@ -1769,12 +1818,12 @@ body.is-transitioning .mermaid-zoom::after {
 
 .mermaid-zoom::before {
   background: var(--tr-old-bg);
-  border-color: var(--tr-old-fg);
+  border-color: var(--tr-old-rule);
 }
 
 .mermaid-zoom::after {
   background: var(--tr-new-bg);
-  border-color: var(--tr-new-fg);
+  border-color: var(--tr-new-rule);
   clip-path: circle(var(--wave-r, 0px) at var(--wave-x, 0px) var(--wave-y, 0px));
 }
 
@@ -1788,6 +1837,7 @@ body.is-transitioning .mermaid-zoom::after {
 @media (prefers-reduced-motion: reduce) {
   .mermaid-zoom,
   .mermaid-zoom-backdrop,
+  .mermaid-zoom-btn,
   .mermaid-canvas svg .node,
   .mermaid-canvas svg .edgeLabel,
   .mermaid-canvas svg path.flowchart-link {

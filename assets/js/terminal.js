@@ -1,7 +1,6 @@
 // Terminal pop-up that comes out of Tux: opened by clicking him, the Backquote key, "/" or Ctrl+K. Shared by the home page and the blog
 (function () {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const startedAt = Date.now();
 
   const SITE_LINKS = {
     home: window.I18N_EN ? "/en/" : "/",
@@ -16,6 +15,7 @@
 
   const PROJECTS = [
     ["devdeck", "https://devdeck.cotoo.dev", "seu GitHub em carta, com lutas de cartas ao vivo"],
+    ["Sorteco", "https://sorteco.cotoo.dev", "bot de Discord que divide em times quem está na call"],
     ["Protech The Future", "https://gs2025.cotoo.dev", "telemetria e detecção de enchentes em tempo real, 1º lugar FIAP GS 2025"],
     ["Moskitto Radar", "https://gs2026.cotoo.dev", "risco de roubo por lugar e horário na Grande São Paulo, com app e modelo de IA"],
     ["CRMed", "https://crmed.cotoo.dev", "gestão clínica com Redis e GraphQL, Hospital São Rafael"],
@@ -61,14 +61,29 @@
     "\\___)=(___/",
   ];
 
+  // The classic Linux logo of neofetch
+  const TUX_LOGO = [
+    "        #####",
+    "       #######",
+    "       ##O#O##",
+    "       #VVVVV#",
+    "     ##  VVV  ##",
+    "    #          ##",
+    "   #            ##",
+    "   #            ###",
+    "  QQ#           ##Q",
+    "QQQQQQ#       #QQQQQQ",
+    "QQQQQQQ#     #QQQQQQQ",
+    "  QQQQQ#######QQQQQ",
+  ];
+
   // Nerd Font glyphs (Agave Nerd Font Mono, loaded on first open). They stay hidden until the font is ready (see terminal.css)
   const NF = {
     linux: "\uf17c", terminal: "\uf120", folder: "\uf07b", github: "\uf09b", linkedin: "\uf08c", mail: "\uf0e0", rss: "\uf09e",
     file: "\uf0f6", user: "\uf007", clock: "\uf017", moon: "\uf186", sun: "\uf185", warn: "\uf071", lock: "\uf023", rocket: "\uf135",
     chart: "\uf080", book: "\uf02d", cubes: "\uf1b3", help: "\uf059", adjust: "\uf042", link: "\uf08e", eraser: "\uf12d",
-    signout: "\uf08b", server: "\uf233", code: "\uf121", desktop: "\uf108", prompt: "\u276f", folderOpen: "\uf07c", sitemap: "\uf0e8",
-    gamepad: "\uf11b", search: "\uf002", quote: "\uf10d", globe: "\uf0ac", chip: "\uf2db", music: "\uf001", firefox: "\uf269", chrome: "\uf268", safari: "\uf267",
-    edge: "\uf282",
+    signout: "\uf08b", code: "\uf121", desktop: "\uf108", prompt: "\u276f", folderOpen: "\uf07c", sitemap: "\uf0e8",
+    gamepad: "\uf11b", search: "\uf002", quote: "\uf10d", music: "\uf001",
   };
 
   const term = document.createElement("section");
@@ -106,10 +121,14 @@
     return cv.getContext("2d");
   };
 
-  // Called by the theme transition every frame: paints the whole window, in the old colours and, wherever the dither
-  // has reached, the new ones, in the same cells as the page canvas (offsetY is the grid shift the blog uses)
-  window.paintTermWave = ({ size, cols, ditherBand, waveR, bayer, offsetY = 0, bg, fg }) => {
+  // Called by the theme transition every frame: paints the whole window, in the old colours and, wherever the wave
+  // has reached, the new ones, in step with the page canvas (offsetY is the grid shift the blog uses)
+  window.paintTermWave = ({ size: step, cols: stepCols, ditherBand: band, waveR: waveSteps, offsetY = 0, bg, fg }) => {
     if (!term.classList.contains("is-open")) return;
+    // Cells of 3 px, too small to be seen as squares, whatever the grid of the page
+    const size = 3;
+    const cols = (stepCols * step) / size;
+    const waveR = ((waveSteps - band / 2) * step) / size;
     const w = term.offsetWidth;
     const h = term.offsetHeight;
     sized(waveCanvas, w, h);
@@ -124,9 +143,7 @@
     cells.clearRect(0, 0, w, h);
     for (let gx = gx0; gx <= gx1; gx++) {
       for (let gy = gy0; gy <= gy1; gy++) {
-        const threshold = (waveR - Math.sqrt((cols - gx) ** 2 + gy ** 2)) / ditherBand;
-        if (threshold <= 0) continue;
-        if (threshold < 1 && threshold <= bayer[((gy % 4) + 4) % 4][((gx % 4) + 4) % 4] / 16) continue;
+        if ((cols - gx) ** 2 + gy ** 2 > waveR * waveR || waveR < 0) continue;
         cells.fillRect(gx * size - r.left - 0.5, gy * size + offsetY - r.top - 0.5, size + 1, size + 1);
       }
     }
@@ -773,15 +790,6 @@
       icon: NF.terminal,
       desc: tr("informações do sistema"),
       run() {
-        const mins = Math.max(1, Math.round((Date.now() - startedAt) / 60000));
-        const swatch = document.createElement("span");
-        for (const level of [0.2, 0.4, 0.6, 0.8, 1]) {
-          const block = span("\u2588\u2588");
-          block.style.opacity = level;
-          swatch.append(block);
-        }
-        swatch.append(span("\u2588\u2588", "term-accent"));
-
         // Live values start as "..." and are filled in when the site's APIs answer
         const live = (promise, format) => {
           const el = span("...", "term-dim");
@@ -792,57 +800,63 @@
           }, () => (el.textContent = tr("indispon\u00edvel")));
           return el;
         };
-        const visits = live(getJson("/api/visits"), (d) => (typeof d.visits === "number" && d.visits > 0 ? d.visits.toLocaleString(LOCALE) : ""));
-        const commit = live(getJson("/api/github"), (d) => (d.found ? dayAgo(d.date) : ""));
-        const postCount = live(loadPosts(), (list) => (list.length ? String(list.length) : ""));
+        const spotify = live(fetch("/api/spotify").then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))), (d) => (d.is_playing ? d.title + ", " + d.artist : tr("nada no momento :c")));
+        spotify.addEventListener("mouseenter", () => (spotify.title = spotify.textContent));
 
-        const spotify = live(
-          fetch("/api/spotify").then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))),
-          (d) => {
-            if (!d.is_playing) return tr("nada no momento :c");
-            const track = (d.artist + " - " + d.title).toLowerCase();
-            return track.length > 34 ? track.slice(0, 33) + "\u2026" : track;
-          },
-        );
-
-        const ua = navigator.userAgent;
-        const [browserName, browserGlyph] = /Edg\//.test(ua) ? ["Edge", NF.edge] : /OPR\//.test(ua) ? ["Opera", NF.globe] : /Firefox\//.test(ua) ? ["Firefox", NF.firefox] : /Chrome\//.test(ua) ? ["Chrome", NF.chrome] : /Safari\//.test(ua) ? ["Safari", NF.safari] : ["navegador", NF.globe];
-        const browserVersion = (ua.match(/(?:Edg|OPR|Firefox|Chrome|Version)\/(\d+)/) || [])[1];
-        const osName = /Android/.test(ua) ? "Android" : /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "";
-        const hardware = [navigator.hardwareConcurrency && navigator.hardwareConcurrency + " threads", navigator.deviceMemory && "~" + navigator.deviceMemory + " GB"].filter(Boolean).join(", ");
-        const dpr = window.devicePixelRatio || 1;
-
+        const user = "tux@cotoo.dev";
         const info = [
-          [null, "tux@cotoo.dev", null],
-          [NF.linux, "os", "cotoo.dev"],
-          [NF.server, "host", "Vercel"],
-          [NF.adjust, tr("tema"), currentTheme()],
-          [browserGlyph, tr("navegador"), browserName + (browserVersion ? " " + browserVersion : "") + (osName ? " (" + osName + ")" : "")],
-          hardware && [NF.chip, "cpu", hardware],
-          [NF.desktop, tr("tela"), window.innerWidth + "x" + window.innerHeight + (dpr > 1 ? " @" + +dpr.toFixed(2) + "x" : "")],
-          [NF.clock, "uptime", mins + (mins === 1 ? " min" : " mins")],
-          [NF.user, tr("visitas"), visits],
-          [NF.github, tr("atividade"), commit],
-          [NF.book, "posts", postCount],
-          [NF.music, tr("ouvindo"), spotify],
-          [null, "", swatch],
-        ].filter(Boolean);
-        const narrow = window.innerWidth < 600;
-        const offset = narrow ? TUX.length + 1 : Math.floor((info.length - TUX.length) / 2);
-        const rows = narrow ? offset + info.length : info.length;
-        const nodes = [];
-        for (let i = 0; i < rows; i++) {
-          nodes.push(narrow ? TUX[i] || "" : (TUX[i - offset] || "").padEnd(14));
-          const entry = info[narrow ? i - offset : i];
-          if (entry) {
-            const [glyph, key, value] = entry;
-            nodes.push(glyph ? ico(glyph) : blankIco());
-            if (value === null) nodes.push(span(key, "term-accent"));
-            else nodes.push(span(key ? (key + ":").padEnd(11) : "", "term-accent"), value);
-          }
-          if (i < rows - 1) nodes.push("\n");
-        }
-        scrollToStart(line(nodes, "term-art"));
+          [tr("nome"), "Gabriel Couto"],
+          [tr("cargo"), "Architecture and Software Developer"],
+          [tr("forma\u00e7\u00e3o"), tr("Engenharia de Software, FIAP")],
+          ["stack", "Java, TypeScript, Python, Redis"],
+          [tr("contato"), link("mailto:gabriel@cotoo.dev", "gabriel@cotoo.dev")],
+          [tr("sistema"), "Fedora Silverblue 43, GNOME 49"],
+          ["site", tr("HTML, CSS e JS, sem framework")],
+          [tr("projetos"), String(PROJECTS.length)],
+          ["posts", live(loadPosts(), (list) => (list.length ? String(list.length) : ""))],
+          [tr("atividade"), live(getJson("/api/github"), (d) => (d.found ? dayAgo(d.date) : ""))],
+          [tr("visitas"), live(getJson("/api/visits"), (d) => (typeof d.visits === "number" && d.visits > 0 ? d.visits.toLocaleString(LOCALE) : ""))],
+          [tr("ouvindo"), spotify, "is-clipped"],
+        ];
+
+        // Every row is its own .term-line, so the theme wave flips them one by one
+        const block = (className, rows) => {
+          const el = document.createElement("div");
+          el.className = className;
+          el.append(...rows);
+          return el;
+        };
+        const logo = (className, art) => {
+          const el = block("term-fetch-logo " + className, art.map((nodes) => line(nodes)));
+          el.setAttribute("aria-hidden", "true");
+          return el;
+        };
+        // The V and Q cells are the beak and the feet; the feet are drawn as # like the body, only in the accent
+        const large = TUX_LOGO.map((text) => text.split(/([VQ]+)/).map((part) => (/[VQ]/.test(part) ? span(part.replace(/Q/g, "#"), "term-accent") : part)));
+
+        const swatches = line([0.15, 0.35, 0.55, 0.75, 1, "accent"].map((tone) => {
+          const el = span("", tone === "accent" ? "term-swatch term-accent" : "term-swatch");
+          if (tone !== "accent") el.style.opacity = tone;
+          return el;
+        }), "term-swatches");
+        swatches.setAttribute("aria-hidden", "true");
+        const rule = line("-".repeat(user.length), "term-dim");
+        rule.setAttribute("aria-hidden", "true");
+
+        const fetchBlock = block("term-fetch", [
+          logo("is-large", large),
+          logo("is-small", TUX.map((text) => [text])),
+          block("term-fetch-info", [
+            line(span(user, "term-accent")),
+            rule,
+            ...info.map(([key, value, className = ""]) => line([span(key, "term-accent"), " ", typeof value === "string" ? span(value) : value], "term-fetch-row " + className)),
+            swatches,
+          ]),
+        ]);
+        // Both columns come in from the top; line() counted the rows in creation order, hidden logo included
+        for (const column of fetchBlock.children) [...column.children].forEach((el, i) => el.style.setProperty("--d", i * 24 + "ms"));
+        body.appendChild(fetchBlock);
+        scrollToStart(fetchBlock);
       },
     },
     party: {
@@ -1360,6 +1374,8 @@
       e.preventDefault();
       toggle();
     } else if (e.key === "Escape" && isOpen) {
+      // On the home page Escape also goes back to the opening
+      e.preventDefault();
       close();
     }
   });

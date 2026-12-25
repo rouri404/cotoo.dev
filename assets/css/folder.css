@@ -1,0 +1,169 @@
+/* Fabric folder with the projects beyond the featured ones, drawn by assets/js/folder.js, which reads its width and its
+   colours from here */
+:root,
+[data-theme="light"] {
+  --folder-cloth: #dadad4;
+  --folder-inside: #c3c3bc;
+  --folder-seam: #fbfbf9;
+  --folder-ribbon: var(--accent);
+  --folder-paper: #fdfdfb;
+  /* How much folds darken it, how much they shine, the depth of the weave and how uneven its threads are */
+  --folder-look: 0.62 0.1 1.1 0.3;
+  --folder-shadow: 0.17;
+}
+
+[data-theme="dark"] {
+  --folder-cloth: #3a3a3c;
+  --folder-inside: #29292b;
+  --folder-seam: #85857f;
+  --folder-ribbon: var(--accent);
+  --folder-paper: #dcdcd7;
+  --folder-look: 0.5 0.2 1.1 0.34;
+  --folder-shadow: 0.5;
+}
+
+/* It stands at the end of the closed list, so it does not fold with the projects it holds. The room above is for the papers
+   of the open folder */
+#projectList .folder,
+#projectList.is-collapsed li.folder {
+  --folder-w: 148px;
+  --beside: calc(var(--folder-w) + 1.35rem);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  width: fit-content;
+  height: 111px;
+  margin-top: 1.4rem;
+  padding-left: var(--beside);
+}
+
+.folder-art,
+.folder-papers {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--folder-w);
+  height: 100%;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.folder-art canvas {
+  position: absolute;
+}
+
+.folder:not(.is-live) .folder-art {
+  opacity: 0;
+}
+
+/* Papers never stick out under the folder */
+.folder-papers {
+  clip-path: inset(-60px -40px 3px);
+}
+
+/* Paper is light in both themes, so what is on it does not change. "--paper" is the tone of the moment, from the script */
+.folder-paper {
+  position: absolute;
+  top: 100%;
+  left: 13px;
+  right: 13px;
+  height: 120px;
+  box-sizing: border-box;
+  padding: 0.25rem 0.55rem;
+  border-radius: 4px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--paper), #000 calc(var(--behind) * 2.5%));
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.14), 0 -1px 4px rgb(0 0 0 / 0.14);
+  color: #1c1c1d;
+  text-align: left;
+  /* Without it, on Linux at 1x, the letters of a tilted name go up and down in whole pixels */
+  text-rendering: geometricPrecision;
+  transform-origin: 50% 100%;
+}
+
+.folder-paper b {
+  display: flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* The project's own description, in print too small to read. It ends short of the edge, where the next paper lets a strip of
+   this one show */
+.folder-paper small {
+  display: block;
+  width: 168%;
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  opacity: 0.6;
+  transform: scale(0.5);
+  transform-origin: 0 0;
+}
+
+/* The button is its own label, and takes the whole folder */
+.folder .projects-toggle,
+.folder .projects-toggle:hover,
+.folder .projects-toggle:focus-visible {
+  z-index: 1;
+  margin: 0 0 1.6rem;
+  padding: 0.1rem 0;
+  border: 0;
+  background: none;
+  color: var(--text-color);
+  text-align: left;
+  transform: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.folder .projects-toggle:focus-visible {
+  color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+  border-radius: 2px;
+}
+
+.folder .projects-toggle::after,
+.folder .projects-toggle:hover::after,
+.folder .projects-toggle:focus-visible::after {
+  inset: calc(100% + 1.6rem - 111px) -0.5rem -1.6rem calc(var(--beside) * -1);
+  transform: none;
+}
+
+/* The papers of the open folder open their projects, so there the button only has the front */
+.folder.is-open .projects-toggle::after {
+  top: calc(100% + 1.6rem - 52px);
+}
+
+.folder.is-open .folder-paper {
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hover sticks after a tap on a touch screen */
+@media (hover: hover) {
+  .folder .projects-toggle:hover {
+    color: var(--accent);
+  }
+
+  .folder.is-open .folder-paper:hover b {
+    color: #1f7a3d;
+  }
+}
+
+.folder.is-pulled .projects-toggle {
+  cursor: grabbing;
+}
+
+@media (max-width: 380px) {
+  #projectList .folder,
+  #projectList.is-collapsed li.folder {
+    --folder-w: 132px;
+  }
+}

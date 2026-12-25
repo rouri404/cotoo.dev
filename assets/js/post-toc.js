@@ -85,7 +85,7 @@
     toc.setAttribute("aria-label", "Nesta página");
     const inner = make("div", "post-toc-inner");
     const title = make("p", "toc-title");
-    title.textContent = "// nesta página";
+    title.textContent = "Nesta página";
     const list = make("ul", "toc-list");
 
     for (const item of tocItems) {
@@ -135,7 +135,7 @@
       const top = link.offsetTop;
       const bottom = top + link.offsetHeight;
       if (top < inner.scrollTop) inner.scrollTop = top - 8;
-      else if (bottom > inner.scrollTop + inner.clientHeight) inner.scrollTop = bottom - inner.clientHeight + 8;
+      else if (bottom > inner.scrollTop + inner.clientHeight - 32) inner.scrollTop = bottom - inner.clientHeight + 40;
     }
   }
 

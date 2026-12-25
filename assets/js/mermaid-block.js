@@ -4,6 +4,11 @@
 (function () {
   const MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
 
+  // Diagram text is drawn at 16px. A diagram that fits its block with text of about 10px or more is shown whole;
+  // a wider one scrolls, with text of 12px
+  const FIT_SCALE = 0.61;
+  const MIN_SCALE = 0.75;
+
   let mermaidPromise = null;
   let counter = 0;
 
@@ -14,16 +19,12 @@
     return mermaidPromise;
   }
 
-  function fontFamily() {
-    return document.body.classList.contains("reading-mode")
-      ? 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-      : '"Tiny5", sans-serif';
-  }
+  const fontFamily = () => '"Familjen Grotesk", system-ui, sans-serif';
 
   async function configure(mermaid) {
     // Mermaid measures text to size nodes, so the font must be loaded before rendering
     try {
-      await document.fonts.load('16px "Tiny5"');
+      await document.fonts.load('16px "Familjen Grotesk"');
     } catch (_) {}
     mermaid.initialize({
       startOnLoad: false,
@@ -106,6 +107,9 @@
     if (opener) opener.focus({ preventScroll: true });
   }
 
+  const icon = (d) =>
+    `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+
   const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function openZoom(block, opener) {
@@ -117,14 +121,15 @@
     const panel = document.createElement("section");
     panel.className = "mermaid-zoom";
     panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
     panel.setAttribute("aria-label", "Diagrama ampliado");
     panel.tabIndex = -1;
     panel.innerHTML =
       '<div class="mermaid-zoom-bar"><span class="mermaid-zoom-title"></span><div class="mermaid-zoom-tools">' +
-      '<button class="mermaid-zoom-btn" type="button" data-act="out" aria-label="Diminuir" title="Diminuir (-)">-</button>' +
-      '<button class="mermaid-zoom-btn" type="button" data-act="in" aria-label="Ampliar" title="Ampliar (+)">+</button>' +
-      '<button class="mermaid-zoom-btn" type="button" data-act="fit" aria-label="Ajustar à janela" title="Ajustar (0)">1:1</button>' +
-      '<button class="mermaid-zoom-btn" type="button" data-act="close" aria-label="Fechar" title="Fechar (Esc)">x</button></div></div>' +
+      '<button class="mermaid-zoom-btn" type="button" data-act="out" aria-label="Diminuir" title="Diminuir (-)">' + icon("M5 12h14") + "</button>" +
+      '<button class="mermaid-zoom-btn" type="button" data-act="in" aria-label="Ampliar" title="Ampliar (+)">' + icon("M12 5v14M5 12h14") + "</button>" +
+      '<button class="mermaid-zoom-btn" type="button" data-act="fit" aria-label="Ajustar à janela" title="Ajustar (0)">' + icon("M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3") + "</button>" +
+      '<button class="mermaid-zoom-btn" type="button" data-act="close" aria-label="Fechar" title="Fechar (Esc)">' + icon("M6 6l12 12M18 6L6 18") + "</button></div></div>" +
       '<div class="mermaid-zoom-stage"><div class="mermaid-canvas"></div></div>';
     panel.querySelector(".mermaid-zoom-title").textContent = (block.querySelector(".mermaid-label") || {}).textContent || "diagrama";
 
@@ -154,6 +159,20 @@
       view.s = fitScale;
       view.x = (sw - w * fitScale) / 2;
       view.y = (sh - h * fitScale) / 2;
+      apply();
+    }
+
+    // The window is only as tall as the diagram needs, and a diagram too wide to read when fitted opens readable, from its left edge
+    function open() {
+      const wide = Math.min((stage.clientWidth - 32) / w, 2);
+      const chrome = panel.offsetHeight - stage.clientHeight;
+      const wanted = h * Math.max(wide, MIN_SCALE) + chrome + 96;
+      panel.style.height = Math.round(clamp(wanted, 280, panel.offsetHeight)) + "px";
+      fit();
+      if (fitScale >= 0.6) return;
+      view.s = MIN_SCALE;
+      view.x = Math.max(24, (stage.clientWidth - w * view.s) / 2);
+      view.y = Math.max(24, (stage.clientHeight - h * view.s) / 2);
       apply();
     }
 
@@ -230,6 +249,13 @@
       if (e.key === "Escape") {
         e.stopPropagation();
         closeZoom();
+      } else if (e.key === "Tab") {
+        // Focus goes round the buttons and never to the page behind
+        const btns = [...panel.querySelectorAll("button")];
+        const at = btns.indexOf(document.activeElement);
+        const to = at < 0 && e.shiftKey ? btns.length - 1 : at + (e.shiftKey ? -1 : 1);
+        e.preventDefault();
+        btns[(to + btns.length) % btns.length].focus();
       } else if (e.key === "+" || e.key === "=") zoomAt(...center(), 1.35);
       else if (e.key === "-") zoomAt(...center(), 1 / 1.35);
       else if (e.key === "0") fit();
@@ -237,7 +263,7 @@
     document.addEventListener("keydown", onKey, true);
 
     zoom = { panel, backdrop, opener, onKey };
-    fit();
+    open();
     requestAnimationFrame(() => {
       panel.classList.add("is-open");
       backdrop.classList.add("is-open");
@@ -256,7 +282,11 @@
       await configure(mermaid);
       const { svg } = await mermaid.render("mermaid-svg-" + counter++, source.textContent);
       canvas.innerHTML = svg;
-      enableHighlight(canvas.querySelector("svg"));
+      const drawn = canvas.querySelector("svg");
+      const width = drawn.viewBox.baseVal.width;
+      const scale = canvas.clientWidth / width >= FIT_SCALE ? FIT_SCALE : MIN_SCALE;
+      drawn.style.minWidth = Math.floor(width * scale) + "px";
+      enableHighlight(drawn);
       block.dataset.state = "ready";
     } catch (err) {
       console.error("Falha ao renderizar diagrama:", err);

@@ -15,7 +15,7 @@ O requisito que mais pesou não estava na lista de funcionalidades: **custo**. O
 Cache em camadas, proxy com segredo, roteamento por User-Agent e rate limit existem por causa dessa meta. Este texto trata das **decisões de arquitetura**, não do código.
 
 > [!NOTE]
-> Fiz o projeto junto com meu querido amigo **Pedro Graciani**, então o "nós" do texto é literal. Agradeço pela oportunidade de construir o OEDLA.
+> Fiz o projeto junto com meu querido amigo **[Pedro Graciani](https://github.com/7uti7)**, então o "nós" do texto é literal. Agradeço pela oportunidade de construir o OEDLA.
 
 ---
 

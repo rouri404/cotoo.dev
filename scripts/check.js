@@ -102,6 +102,8 @@ async function dragTux(page, ctx, touch) {
     const cdp = await ctx.newCDPSession(page);
     const point = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
     await point("touchStart", cx, cy);
+    // A quick push up on Tux belongs to the page, so dragging him starts with a short hold
+    await page.waitForTimeout(220);
     for (let i = 1; i <= 10; i++) {
       await point("touchMove", cx - 10 * i, cy - 15 * i);
       await page.waitForTimeout(16);

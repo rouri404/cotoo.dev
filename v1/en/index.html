@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#121212" id="meta-theme-color" />
+    <script>
+      // Before the first paint: the saved theme, and the classes that resume a language switch (see lang-switch.js)
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (_) {}
+      let swap = null;
+      try {
+        swap = JSON.parse(sessionStorage.getItem("lang_swap") || "null");
+        if (!swap || Date.now() - swap.t >= 10000) swap = null;
+      } catch (_) {}
+      if (swap) {
+        document.documentElement.classList.add("lang-resume");
+        if (swap.stage === "menu") document.documentElement.classList.add("lang-swap");
+      }
+      // Deferred, so it runs after every script at the end of <body>. After a switch it also blocks rendering until then,
+      // so the page never shows before it is resumed (only a parser-inserted script can block, hence document.write)
+      document.write('<script src="/v1/assets/js/lang-switch.js" defer' + (swap ? ' blocking="render"' : "") + "></scr" + "ipt>");
+    </script>
+    <meta
+      name="description"
+      content="Gabriel Couto — Architecture and Technology IT Intern at Ideal CTVM and Software Engineering student at FIAP. Back-end, infrastructure and systems projects."
+    />
+    <meta
+      name="keywords"
+      content="Gabriel Couto, Gabriel Coto, Gabriel Cotoo, Gabriel Coutinho, Couto, Coto, Cotoo, Coutinho, Coto Dev, Cotoo Dev, cotoo.dev, rouri404, QuickFIX/J, FIX Protocol, Trading Systems, Low Latency, Ideal CTVM, HFT, Concorrência, Cálculo, Álgebra Linear, Desenvolvedor, Software Engineering Student, Engenharia de Software, Portfólio, FIAP, Open Source, Linux, Automação, GitHub Actions, OCR, Desenvolvimento Web, Tecnologia, Programador"
+    />
+    <meta name="author" content="Gabriel Couto" />
+    <meta property="og:title" content="Gabriel Couto | Software Engineering Student" />
+    <meta
+      property="og:description"
+      content="Gabriel Couto — Architecture and Technology IT Intern at Ideal CTVM and Software Engineering student at FIAP. Back-end, infrastructure and systems projects."
+    />
+    <meta property="og:url" content="https://www.cotoo.dev/en/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="pt_BR" />
+    <meta property="og:image" content="https://www.cotoo.dev/assets/img/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Gabriel Couto — Software Engineering Student" />
+    <meta property="og:site_name" content="Gabriel Couto | cotoo.dev" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Gabriel Couto | Software Engineering Student" />
+    <meta name="twitter:description" content="Gabriel Couto — Architecture and Technology IT Intern at Ideal CTVM and Software Engineering student at FIAP. Back-end, infrastructure and systems projects." />
+    <meta name="twitter:image" content="https://www.cotoo.dev/assets/img/og-image.png" />
+    <meta name="twitter:image:alt" content="Gabriel Couto — Software Engineering Student" />
+
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://www.cotoo.dev/en/" />
+
+    <title>Gabriel Couto | cotoo.dev</title>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://www.cotoo.dev/#website",
+          "url": "https://www.cotoo.dev/",
+          "name": "cotoo.dev",
+          "alternateName": ["cotoo", "Coto Dev", "Cotoo Dev", "Gabriel Couto"],
+          "inLanguage": "en",
+          "publisher": { "@id": "https://www.cotoo.dev/#person" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://www.cotoo.dev/#person",
+          "name": "Gabriel Couto",
+          "alternateName": ["cotoo", "rouri404", "Gabriel Coto", "Gabriel Cotoo", "Gabriel Coutinho"],
+          "url": "https://www.cotoo.dev/",
+          "mainEntityOfPage": "https://www.cotoo.dev/",
+          "image": "https://www.cotoo.dev/assets/img/og-image.png",
+          "jobTitle": "Architecture and Technology IT Intern",
+          "email": "gabriel@cotoo.dev",
+          "description": "Architecture and Technology IT Intern at Ideal CTVM and Software Engineering student at FIAP. Back-end, infrastructure and systems projects.",
+          "alumniOf": {
+            "@type": "CollegeOrUniversity",
+            "name": "FIAP"
+          },
+          "knowsAbout": [
+            "Trading Systems",
+            "Low-Latency Systems",
+            "QuickFIX/J",
+            "FIX Protocol",
+            "Concurrency",
+            "Calculus",
+            "Linear Algebra",
+            "Back-end Development",
+            "DevOps",
+            "Cloud Infrastructure",
+            "Python",
+            "TypeScript",
+            "Java",
+            "Docker",
+            "Kubernetes",
+            "AWS",
+            "Linux"
+          ],
+          "sameAs": [
+            "https://github.com/rouri404",
+            "https://linkedin.com/in/gabricouto"
+          ]
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" type="image/png" href="/v1/assets/img/favicon.png" />
+    <link rel="apple-touch-icon" href="/v1/assets/img/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" href="/v1/assets/fonts/Tiny5-subset.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/v1/assets/css/style.css" />
+    <link rel="stylesheet" href="/v1/assets/css/mascot.css" />
+    <link rel="stylesheet" href="/v1/assets/css/terminal.css" />
+    <noscript>
+      <style>
+        html, body { height: auto; overflow: auto; }
+        .stage { position: static; opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+        #stage-hero { padding: 6rem 2rem 2rem; }
+        #stage-menu { -webkit-mask-image: none; mask-image: none; }
+        .scroll-wrapper { height: auto; overflow: visible; padding: 2rem 2rem 4rem; }
+        .socials { position: static; align-items: center; padding-bottom: 2rem; }
+        .hint, .theme-toggle, .contact-expandable, .spotify-widget, .visit-counter, .github-status, #pixel-trail, #pixel-transition { display: none; }
+        .projects li { cursor: default; }
+      </style>
+    </noscript>
+  </head>
+  <body onclick="">
+    <canvas id="pixel-trail" aria-hidden="true"></canvas>
+    <canvas id="pixel-transition" aria-hidden="true"></canvas>
+
+    <div class="top-nav" role="navigation" aria-label="Main navigation" onclick="event.stopPropagation()">
+      <a href="/blog/" class="nav-blog-btn" id="navBlogBtn" title="Go to the blog (in Portuguese)"><span class="nav-blog-text">blog</span> <span class="link-arrow" aria-hidden="true">➚</span></a>
+      <a href="/v1/" class="nav-lang" hreflang="pt-BR" lang="pt-BR" title="Versão em português">pt</a>
+      <div class="theme-toggle" id="themeToggle" title="Toggle theme" role="button" tabindex="0" aria-label="Toggle theme"></div>
+    </div>
+
+    <div class="visit-counter" id="visitCounter" role="complementary" aria-label="Visit counter" title="visits" hidden>
+      <span class="visit-label">visits</span>
+      <span class="visit-digits" id="visitDigits"></span>
+    </div>
+
+    <div class="stage active" id="stage-hero" role="banner">
+      <h1>Gabriel Couto</h1>
+      <p class="role">cotoo.dev</p>
+      <p class="tagline">back-end and infrastructure, now close to trading systems</p>
+      <p class="hint">scroll or click to continue</p>
+    </div>
+
+    <div class="stage" id="stage-menu" role="main">
+      <div class="scroll-wrapper">
+        <div class="menu-content">
+        <div class="menu-col">
+          <p class="eyebrow" role="heading" aria-level="2">// projects</p>
+          <ul class="projects" id="projectList">
+            <li class="featured" tabindex="0" data-modal="devdeckModal">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">devdeck</span>
+                <span class="desc">Your GitHub becomes a card, with live card battles against other devs</span>
+                <span class="project-proof">the card is ready at once and a challenge is just a link</span>
+                <span class="project-meta"><span class="chip">TypeScript</span><span class="chip">Next.js</span><span class="chip">React</span><span class="chip">PostgreSQL</span><span class="chip">Redis</span><span class="chip">Ably</span><span class="project-status">live</span></span>
+              </span>
+            </li>
+            <li class="featured" tabindex="0" data-modal="dorsalModal">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">Dorsal</span>
+                <span class="desc">Attack Shark X85 Pro configurator for Linux, with its HID protocol rebuilt from scratch</span>
+                <span class="project-proof">keys, lighting and screen with no Windows and no driver</span>
+                <span class="project-meta"><span class="chip">TypeScript</span><span class="chip">React</span><span class="chip">Three.js</span><span class="chip">WebHID</span><span class="chip">Electron</span><span class="project-status">live</span></span>
+              </span>
+            </li>
+            <li class="featured" tabindex="0" data-modal="oedlaModal">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">OEDLA (Unicamp)</span>
+                <span class="desc">Academic news portal with edge caching on Vercel</span>
+                <span class="project-proof">R$ 0 a month, about 93% served from cache</span>
+                <span class="project-meta"><span class="chip">Flask</span><span class="chip">React</span><span class="chip">MongoDB</span><span class="chip">Redis</span><span class="chip">Cloudinary</span><span class="chip">Vercel</span><span class="project-status">live</span></span>
+              </span>
+            </li>
+            <li class="featured" tabindex="0" data-modal="protechModal">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">Protech The Future</span>
+                <span class="desc">Real-time flood telemetry and detection (Edge/IoT) — <span class="shimmer">1st place</span> FIAP GS 2025</span>
+                <span class="project-proof">&lt; R$ 300 per unit, against about R$ 15k</span>
+                <span class="project-meta"><span class="chip">Django</span><span class="chip">Fiware</span><span class="chip">ESP32</span><span class="chip">Chart.js</span><span class="chip">Leaflet</span><span class="chip">Tailwind</span><span class="chip">Docker</span>
+              </span>
+            </li>
+            <li class="featured" tabindex="0" data-modal="moskittoModal">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">Moskitto Radar</span>
+                <span class="desc">App and AI model that show the risk of robbery by place and time across Greater São Paulo</span>
+                <span class="project-proof">239 thousand real robberies, 129 places, 8 subjects in one product</span>
+                <span class="project-meta"><span class="chip">Python</span><span class="chip">scikit-learn</span><span class="chip">React Native</span><span class="chip">TypeScript</span><span class="project-status">live</span></span>
+              </span>
+            </li>
+            <li tabindex="0" data-modal="crmedModal">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">CRMed</span>
+                <span class="desc">Clinic management with in-memory caching (Redis) and GraphQL — Hospital São Rafael</span>
+                <span class="project-meta"><span class="chip">TypeScript</span><span class="chip">Node.js</span><span class="chip">GraphQL</span><span class="chip">React</span><span class="chip">PostgreSQL</span><span class="chip">Prisma</span><span class="chip">Redis</span><span class="chip">BullMQ</span><span class="chip">Docker</span>
+              </span>
+            </li>
+            <li tabindex="0" data-modal="grabtextModal">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">Grabtext</span>
+                <span class="desc">Image processing and low-latency local OCR of a screen area, with the text copied to the clipboard on GNU/Linux</span>
+                <span class="project-meta"><span class="chip">Python</span><span class="chip">Tesseract</span><span class="chip">Flameshot</span><span class="chip">OpenCV</span><span class="chip">Pillow</span></span>
+              </span>
+            </li>
+            <li tabindex="0" data-modal="premiumModal">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">PremiumUUID</span>
+                <span class="desc">Minecraft plugin that gives every premium player the right UUID, even on offline-mode servers</span>
+                <span class="project-meta"><span class="chip">Java</span><span class="chip">Paper</span><span class="chip">Spigot</span><span class="project-status">on Modrinth</span></span>
+              </span>
+            </li>
+            <li tabindex="0" data-url="https://github.com/rouri404/cotoo.dev">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">cotoo.dev</span>
+                <span class="desc">This portfolio :P</span>
+                <span class="project-meta"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span><span class="project-status">live</span></span>
+              </span>
+            </li>
+          </ul>
+          <button class="projects-toggle" id="projectsToggle" type="button" aria-controls="projectList" aria-expanded="false" hidden></button>
+        </div>
+        <div class="menu-col">
+          <p class="eyebrow" role="heading" aria-level="2">// tech stack</p>
+          <ul class="projects" id="techList">
+            <li class="static">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">Systems &amp; Low Latency</span>
+                <span class="desc">Java, QuickFIX/J, Linux Internals, HID/WebHID, Reverse Engineering, Concurrency</span>
+              </span>
+            </li>
+            <li class="static">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">Networking &amp; Infrastructure</span>
+                <span class="desc">Sockets (TCP/UDP), FIX Protocol, MQTT, Docker, Kubernetes, AWS, Cloudflare</span>
+              </span>
+            </li>
+            <li class="static">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">Back-end &amp; Data</span>
+                <span class="desc">Redis (In-Memory), PostgreSQL, Python, scikit-learn, Node.js, TypeScript, GraphQL, Prisma</span>
+              </span>
+            </li>
+            <li class="static">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">Automation</span>
+                <span class="desc">GitHub Actions, Shell Scripting</span>
+              </span>
+            </li>
+            <li class="static">
+              <span class="sq"></span>
+              <span class="label">
+                <span class="name">Front-end &amp; Interfaces</span>
+                <span class="desc">React, Tailwind CSS, Expo, Plain Canvas</span>
+              </span>
+            </li>
+          </ul>
+        </div>
+        </div>
+        
+        <div class="menu-content experience-section">
+          <div class="menu-col experience-col">
+            <p class="eyebrow" role="heading" aria-level="2">// experience</p>
+            <ul class="projects" id="experienceList">
+              <li tabindex="0" data-modal="idealModal">
+                <span class="sq"></span>
+                <span class="label">
+                  <span class="name">Architecture and Technology IT Intern</span>
+                  <span class="desc">Ideal CTVM — Dec 2025 – present</span>
+                </span>
+              </li>
+              <li tabindex="0" data-modal="kumonModal">
+                <span class="sq"></span>
+                <span class="label">
+                  <span class="name">Calculus &amp; Linear Algebra Tutor</span>
+                  <span class="desc">Kumon Brasil — Jan 2022 – Dec 2025</span>
+                </span>
+              </li>
+            </ul>
+            <div class="education-section">
+              <p class="eyebrow" role="heading" aria-level="2">// education</p>
+              <a href="https://www.fiap.com.br/graduacao/bacharelado/engenharia-de-software/" target="_blank" rel="noopener noreferrer" class="education-card">
+                <span class="education-info">
+                  <span class="education-name">Software Engineering</span>
+                  <span class="education-institution">FIAP — Aug 2024 – Jul 2028</span>
+                </span>
+                <span class="education-progress-wrapper">
+                  <span class="education-progress-bg"></span>
+                  <span class="education-progress-bar education-progress-bar-fill"></span>
+                </span>
+                <span class="education-elapsed education-elapsed-text"></span>
+              </a>
+            </div>
+          </div>
+          <div class="menu-col experience-col">
+            <p class="eyebrow" role="heading" aria-level="2">// blog (in Portuguese)</p>
+            <ul class="projects" id="blogList">
+              <li tabindex="0" data-url="/blog/dorsal-engenharia-reversa-x85/">
+                <span class="sq"></span>
+                <span class="label">
+                  <span class="name">Decoding the X85 Pro</span>
+                  <span class="desc">How I rebuilt the Attack Shark X85 Pro's HID protocol to configure keys, lighting and screen on Linux, with no Windows and no driver.</span>
+                </span>
+              </li>
+              <li tabindex="0" data-url="/blog/oedla-plataforma-editorial/">
+                <span class="sq"></span>
+                <span class="label">
+                  <span class="name">Building OEDLA</span>
+                  <span class="desc">How edge caching, proxying and routing turned free plans into a fast, secure editorial platform at zero infrastructure cost.</span>
+                </span>
+              </li>
+            </ul>
+            <div class="blog-more-wrap">
+              <a href="/blog/" class="blog-all-btn" title="See every post">
+                <span>all posts</span>
+                <span class="link-arrow" aria-hidden="true">➚</span>
+              </a>
+              <a href="/en/now/" class="blog-all-btn" title="What I am up to now">
+                <span>/now</span>
+                <span class="link-arrow" aria-hidden="true">➚</span>
+              </a>
+              <a href="/en/uses/" class="blog-all-btn" title="What I use every day">
+                <span>/uses</span>
+                <span class="link-arrow" aria-hidden="true">➚</span>
+              </a>
+              <a href="/en/colophon/" class="blog-all-btn" title="How this site is built">
+                <span>/colophon</span>
+                <span class="link-arrow" aria-hidden="true">➚</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-content activity-section" id="activitySection" hidden>
+          <div class="menu-col activity-col">
+            <p class="eyebrow" role="heading" aria-level="2">// github activity</p>
+            <div class="heatmap" id="heatmap" role="img"></div>
+            <p class="heatmap-info" id="heatmapInfo" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="contact-section">
+          <p class="eyebrow" role="heading" aria-level="2">// contact</p>
+          <a class="contact-email" href="mailto:gabriel@cotoo.dev" target="_blank" rel="noopener">gabriel@cotoo.dev</a>
+          <div class="contact-expandable" id="contactExpandable">
+            <button type="button" class="btn" id="contactExpandBtn">send a message</button>
+            <div class="contact-form-wrapper" id="contactFormWrapper">
+              <form id="contactForm" class="contact-form" autocomplete="off">
+                <input type="text" id="contactName" name="name" aria-label="Name" placeholder="Name" required maxlength="100" autocomplete="name" spellcheck="false" />
+                <input type="email" id="contactEmail" name="email" aria-label="Email" placeholder="Email" required maxlength="100" autocomplete="email" spellcheck="false" />
+                <textarea id="contactMessage" name="message" aria-label="Message" placeholder="Message" required maxlength="1000" autocomplete="off" spellcheck="false"></textarea>
+                <div class="cf-turnstile" data-sitekey="0x4AAAAAAFTF2BA7_ctKveQk" data-size="invisible"></div>
+                <div>
+                  <button type="submit" id="contactSubmit" class="btn" style="width: 100%;">send</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="socials" role="navigation" aria-label="Social links">
+      <div id="githubStatus" class="github-status loading">fetching status</div>
+      <div class="social-icons">
+        <a
+          href="https://github.com/rouri404"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="GitHub"
+        >
+          <img src="/v1/assets/img/github.png" width="64" height="64" alt="GitHub" />
+        </a>
+        <a
+          href="https://linkedin.com/in/gabricouto"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="LinkedIn"
+        >
+          <img src="/v1/assets/img/linkedin.png" width="64" height="64" alt="LinkedIn" />
+        </a>
+      </div>
+    </div>
+
+    <div class="spotify-widget" id="spotifyWidget" role="complementary" aria-label="Listening on Spotify">
+      <a id="spotifyLink" href="#" target="_blank" rel="noopener noreferrer">
+        <div class="spotify-icon">
+          <svg id="spotifySvg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+            <g fill="currentColor">
+              <!-- Travessão -->
+              <rect x="4" y="2" width="9" height="2" />
+              <!-- Hastes -->
+              <rect x="4" y="4" width="1" height="7" />
+              <rect x="12" y="4" width="1" height="7" />
+              <!-- Nota 1 -->
+              <rect x="2" y="10" width="3" height="1" />
+              <rect x="1" y="11" width="4" height="1" />
+              <rect x="1" y="12" width="3" height="1" />
+              <rect x="2" y="13" width="2" height="1" />
+              <!-- Nota 2 -->
+              <rect x="10" y="10" width="3" height="1" />
+              <rect x="9" y="11" width="4" height="1" />
+              <rect x="9" y="12" width="3" height="1" />
+              <rect x="10" y="13" width="2" height="1" />
+            </g>
+          </svg>
+        </div>
+        <div class="spotify-info">
+          <div class="spotify-header">
+            <span class="spotify-label" id="spotifyLabel">coto is listening to</span>
+            <span class="spotify-time" id="spotifyTime"></span>
+          </div>
+          <span class="spotify-track" id="spotifyTrack">loading...</span>
+          <div class="spotify-progress-wrapper">
+            <div class="spotify-progress-bg"></div>
+            <div class="spotify-progress-bar" id="spotifyProgressBar"></div>
+          </div>
+        </div>
+      </a>
+      <a id="listenAlongBtn" class="listen-along-btn" href="#" target="_blank" rel="noopener noreferrer" style="display: none;">
+        listen along
+      </a>
+    </div>
+    
+    <div id="customNotification" class="custom-notification" role="status" aria-live="polite"></div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="idealModal" onclick="this.classList.remove('active')">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="Ideal CTVM (Grupo Itaú)" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="document.getElementById('idealModal').classList.remove('active')" title="close">x</button>
+        <p><strong>Ideal CTVM (Grupo Itaú) — Architecture and Technology IT Intern</strong><br><br>Intern in the architecture and technology team at Ideal CTVM (an institutional and HFT brokerage, 50.1% owned by Itaú).<br><br>• <strong>Connectivity and FIX protocol:</strong> Introduction and hands-on work with the <strong>FIX</strong> protocol using <strong>QuickFIX/J</strong>, following the integration of market gateways and the flow of financial messaging.<br>• <strong>Back-end:</strong> Helping build and maintain internal services in <strong>Java</strong> and <strong>TypeScript</strong>, supporting data processing and operational routines.<br>• <strong>Mission-critical environment:</strong> Ongoing learning about trading systems, networking, low-latency sockets and high-reliability requirements in an institutional setting.<br><br><a href="https://idealctvm.com.br" target="_blank" rel="noopener"><span class="modal-link-text">idealctvm.com.br</span> <span class="link-arrow" aria-hidden="true">➚</span></a></p>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="kumonModal" onclick="this.classList.remove('active')">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="Kumon Brasil" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="document.getElementById('kumonModal').classList.remove('active')" title="close">x</button>
+        <p><strong>Kumon Brasil — Calculus &amp; Linear Algebra Tutor</strong><br><br>Four years (Jan 2022 – Dec 2025) as a tutor specialized in higher and advanced mathematics:<br><br>• <strong>Differential and integral calculus (1 to 3):</strong> In-depth teaching and problem solving on limits, derivatives, multiple integrals, vector fields, infinite series and applied differential equations.<br>• <strong>Linear algebra:</strong> Vector spaces, linear transformations, determinants, matrix algebra, eigenvalues and eigenvectors.<br>• <strong>Teaching:</strong> Breaking down complex problems and explaining each step with mathematical rigor.<br><br><a href="https://www.kumon.com.br" target="_blank" rel="noopener"><span class="modal-link-text">kumon.com.br</span> <span class="link-arrow" aria-hidden="true">➚</span></a></p>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="protechModal" onclick="this.classList.remove('active')">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="Protech The Future" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="document.getElementById('protechModal').classList.remove('active')" title="close">x</button>
+        <p><strong>Protech The Future — Early Flood Detection</strong><br><br>FIAP Global Solution 2025 project (1st place), built with two teammates. Storm drains clogged with trash make urban floods worse, and an early warning would reduce damage and save lives. The solution monitors the water level of storm drains in real time and warns the city hall and Civil Defense before the flooding happens.<span class="modal-gallery"><button class="modal-shot" type="button" aria-label="Enlarge: Chart of a storm drain's water level history, rising to the critical level"><img src="/v1/assets/img/projects/protech-chart.webp" width="830" height="495" loading="lazy" alt="Chart of a storm drain's water level history, rising to the critical level"></button><button class="modal-shot" type="button" aria-label="Enlarge: Map of São Paulo with the monitored storm drains, marked as normal, moderate and critical"><img src="/v1/assets/img/projects/protech-map.webp" width="1100" height="687" loading="lazy" alt="Map of São Paulo with the monitored storm drains, marked as normal, moderate and critical"></button></span>• <strong>Sensors in the drain:</strong> An ESP32 in a sealed (IP67) box, mounted above the waterline, reads an analog water level sensor and the humidity from a DHT22 near the base, which gives away the build-up before the water rises. It runs on a Li-ion battery and a solar panel, or on the city power grid.<br>• <strong>Real-time data:</strong> The devices send their readings over MQTT to the FIWARE broker, and the Python and Django dashboard shows the level of each drain, the alerts and a map of the devices across neighborhoods.<br>• <strong>Alerts:</strong> When the level goes past a set limit, the system sends the warning over HTTP or SMS. The dashboard also keeps the flood history per location, with charts and monthly reports.<br>• <strong>Low cost:</strong> Under R$ 300 per unit, using an ESP32, common sensors and open source platforms (Mosquitto and FIWARE). A similar solution from a FAPESP project costs about R$ 15,000 per unit. That makes it possible to monitor dozens of critical drains in small towns, not just a few isolated spots.<br><br><a href="https://gs2025.cotoo.dev" target="_blank" rel="noopener"><span class="modal-link-text">gs2025.cotoo.dev</span> <span class="link-arrow" aria-hidden="true">➚</span></a><br><a href="https://github.com/rouri404/site-gs-fiap" target="_blank" rel="noopener"><span class="modal-link-text">github.com/rouri404/site-gs-fiap</span> <span class="link-arrow" aria-hidden="true">➚</span></a></p>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="moskittoModal" onclick="this.classList.remove('active')">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="Moskitto Radar" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="document.getElementById('moskittoModal').classList.remove('active')" title="close">x</button>
+        <p><strong>Moskitto Radar — Robbery Risk in Greater São Paulo</strong><br><br>A FIAP Global Solution 2026 project, built by a team of four. I conceived the solution, organized the project and defined the architecture that brings eight subjects together in a single product. Residents report a robbery in the app, with no personal data, and a model trained on public SSP-SP data shows where and when the risk is highest.<span class="modal-gallery"><button class="modal-shot" type="button" aria-label="Enlarge: Moskitto Radar website hero, with a phone showing the risk map of Greater São Paulo"><img class="shot-light" src="/v1/assets/img/projects/moskitto-home-light.webp" width="1400" height="837" loading="lazy" alt="Moskitto Radar website hero, with a phone showing the risk map of Greater São Paulo"><img class="shot-dark" src="/v1/assets/img/projects/moskitto-home-dark.webp" width="1400" height="837" loading="lazy" alt="Moskitto Radar website hero, with a phone showing the risk map of Greater São Paulo"></button><button class="modal-shot" type="button" aria-label="Enlarge: Live risk lookup, with the map of places and the risk level for Santo André at night"><img class="shot-light" src="/v1/assets/img/projects/moskitto-risk-light.webp" width="1400" height="756" loading="lazy" alt="Live risk lookup, with the map of places and the risk level for Santo André at night"><img class="shot-dark" src="/v1/assets/img/projects/moskitto-risk-dark.webp" width="1400" height="756" loading="lazy" alt="Live risk lookup, with the map of places and the risk level for Santo André at night"></button></span>• <strong>Concept and architecture:</strong> I defined the problem, the path between app, API, model and camera, and the data format shared by every part.<br>• <strong>Risk model:</strong> A Random Forest trained on 239 thousand robberies from 2024 to August 2026, across 129 places. It learns from the past, is tested on 2026 and is always compared with a simple rule.<br>• <strong>Citizen app:</strong> React Native and Expo, with a risk map, reports and forecasts by place and time of day.<br>• <strong>Website and videos:</strong> I built the page that demonstrates the whole solution, with an app simulation and live risk, and produced the delivery videos.<br>• <strong>Team:</strong> João Vitor de Matos built the ASP.NET Core API and the C# moderation app, Gabriel Kato the Windows server and the ESP32 camera, and Marcelo Affonso security and QA.<br><br><a href="https://gs2026.cotoo.dev" target="_blank" rel="noopener"><span class="modal-link-text">gs2026.cotoo.dev</span> <span class="link-arrow" aria-hidden="true">➚</span></a><br><a href="https://github.com/GrupoMoskitto/gs2026" target="_blank" rel="noopener"><span class="modal-link-text">github.com/GrupoMoskitto/gs2026</span> <span class="link-arrow" aria-hidden="true">➚</span></a></p>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="crmedModal" onclick="this.classList.remove('active')">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="CRMed" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="document.getElementById('crmedModal').classList.remove('active')" title="close">x</button>
+        <p><strong>CRMed — Clinic Management for Hospital São Rafael</strong><br><br>A patient relationship and clinical performance system that follows the patient journey, from the first lead to post-op care, built as a team for Hospital São Rafael. It brings marketing, the front desk and the surgeons into one place and automates patient contact over WhatsApp.<span class="modal-gallery"><button class="modal-shot" type="button" aria-label="Enlarge: CRMed dashboard with lead metrics, conversion rate, and trend and status charts"><img class="shot-light" src="/v1/assets/img/projects/crmed-dashboard-light.webp" width="1100" height="687" loading="lazy" alt="CRMed dashboard with lead metrics, conversion rate, and trend and status charts"><img class="shot-dark" src="/v1/assets/img/projects/crmed-dashboard-dark.webp" width="1100" height="687" loading="lazy" alt="CRMed dashboard with lead metrics, conversion rate, and trend and status charts"></button><button class="modal-shot" type="button" aria-label="Enlarge: CRMed lead board organized in columns by funnel stage"><img class="shot-light" src="/v1/assets/img/projects/crmed-leads-light.webp" width="1100" height="687" loading="lazy" alt="CRMed lead board organized in columns by funnel stage"><img class="shot-dark" src="/v1/assets/img/projects/crmed-leads-dark.webp" width="1100" height="687" loading="lazy" alt="CRMed lead board organized in columns by funnel stage"></button></span>• <strong>Leads and patients:</strong> Conversion flow from lead to patient, a single clinical record and an audit trail of every status change.<br>• <strong>Smart scheduling:</strong> Surgeon availability, blocking slots outside business hours (8 am to 6 pm) and alerts when a confirmation goes unanswered for more than 24 business hours.<br>• <strong>Automated WhatsApp:</strong> Reminders 30 days, 7 days and 48 hours before surgery, confirmation and rescheduling, and a chatbot that captures leads and hands them over to the team when needed.<br>• <strong>No-show risk:</strong> A 0 to 100 score per appointment, based on confirmations, past cancellations, time slot and lead time, so the team can call before the surgery is lost.<br>• <strong>Security and LGPD:</strong> Role-based access control, JWT in an HttpOnly cookie, distributed rate limiting in Redis and a date of birth check before sensitive data is shown.<br>• <strong>Under the hood:</strong> A pnpm and Turborepo monorepo, a GraphQL API in Node.js and TypeScript, a React dashboard, PostgreSQL with Prisma and BullMQ workers on Redis for the reminders.<br><br><a href="https://crmed.cotoo.dev" target="_blank" rel="noopener"><span class="modal-link-text">crmed.cotoo.dev (docs)</span> <span class="link-arrow" aria-hidden="true">➚</span></a><br><a href="https://github.com/GrupoMoskitto/Challenge-2026" target="_blank" rel="noopener"><span class="modal-link-text">github.com/GrupoMoskitto/Challenge-2026</span> <span class="link-arrow" aria-hidden="true">➚</span></a></p>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="grabtextModal" onclick="this.classList.remove('active')">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="Grabtext" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="document.getElementById('grabtextModal').classList.remove('active')" title="close">x</button>
+        <p><strong>Grabtext — Screen OCR for Linux</strong><br><br>An open source GNU/Linux tool that copies to the clipboard the text of an area of the screen: an image, a video, a protected PDF or a web page. You press a key, select the area and paste the text with <code>Ctrl+V</code>.<span class="modal-gallery"><span class="modal-shot"><img src="/v1/assets/img/projects/grabtext-preview.webp" width="688" height="362" loading="lazy" alt="Grabtext in use: the area with handwritten text is selected in Flameshot and confirmed"></span></span>• <strong>Capture:</strong> The area is selected with Flameshot and the characters are recognized by Tesseract, with OCR in Portuguese and English.<br>• <strong>GUI and CLI:</strong> In graphical mode you just press <code>INSERT</code>. On the command line, <code>grabtext process</code> reads images and whole folders, and <code>grabtext monitor</code> watches a folder and processes whatever lands in it.<br>• <strong>Export:</strong> The output can be text, JSON or CSV, with image metadata and the OCR confidence, for pipelines and spreadsheets.<br>• <strong>Install:</strong> An <code>install.sh</code> installs the dependencies on apt, pacman, dnf or zypper based distributions and sets up the shortcut.<br><br>Written in Python, with OpenCV and Pillow for image processing, under the MIT license.<br><br><a href="https://github.com/rouri404/grabtext" target="_blank" rel="noopener"><span class="modal-link-text">github.com/rouri404/grabtext</span> <span class="link-arrow" aria-hidden="true">➚</span></a></p>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="oedlaModal" onclick="this.classList.remove('active')">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="OEDLA (Unicamp)" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="document.getElementById('oedlaModal').classList.remove('active')" title="close">x</button>
+        <p><strong>OEDLA (Unicamp) — News Portal &amp; Cache Architecture</strong><br><br>With Pedro Graciani, I designed the infrastructure and platform of OEDLA, an academic observatory based at Unicamp: a <strong>news portal</strong> built to handle traffic spikes, rank well in search and load fast for readers in Brazil.<span class="modal-gallery"><button class="modal-shot" type="button" aria-label="Enlarge: OEDLA home page, with the observatory banner and the latest publications"><img src="/v1/assets/img/projects/oedla-home.webp" width="1100" height="687" loading="lazy" alt="OEDLA home page, with the observatory banner and the latest publications"></button></span>• <strong>Publishing:</strong> Editorial workflow, management of articles and dossiers, and topic categories for journalistic and academic content.<br>• <strong>SEO:</strong> Schema.org (<code>NewsArticle</code>), Open Graph and Twitter metadata, dynamic sitemaps and readable URLs, for indexing in search engines and Google News.<br>• <strong>Edge cache:</strong> A reverse proxy and edge cache on Vercel. About <strong>93% of requests are served from the cache</strong> without reaching the origin server.<br>• <strong>Latency in Brazil:</strong> Responses come from PoPs in São Paulo, Rio de Janeiro and Fortaleza, with no transatlantic round trip.<br>• <strong>Layered caching:</strong> <code>Cache-Control</code> headers with <code>s-maxage</code> and <code>stale-while-revalidate</code> reduce egress and the load from bots and scraping at the origin.<br>• <strong>Zero cost:</strong> It runs entirely on free plans (R$ 0 a month), with a Flask API, a React front end, MongoDB, Redis as a cache and Cloudinary for images. The rule behind the project: the cheapest request is the one that never reaches the server.<br>• <strong>Link previews without SSR:</strong> WhatsApp, LinkedIn and Telegram do not run JavaScript, so the edge recognizes those bots by their User-Agent and returns minimal HTML with the title, summary, image and JSON-LD, with no server rendering pages.<br>• <strong>Passwordless login:</strong> Editors sign in with a 6-digit OTP sent by email (single use, valid for 10 minutes, 3 attempts) and get a JWT in an HTTP-only cookie.<br>• <strong>Layered security:</strong> A single entry point (only the proxy talks to the API), per-IP rate limiting with IPv6 grouped by /64, CORS, sanitization and a newsletter with double opt-in and reCAPTCHA.<br><br><a href="https://oedla.ifch.unicamp.br" target="_blank" rel="noopener"><span class="modal-link-text">oedla.ifch.unicamp.br</span> <span class="link-arrow" aria-hidden="true">➚</span></a><br><a href="/blog/oedla-plataforma-editorial/"><span class="modal-link-text">OEDLA: an editorial portal at zero cost (in Portuguese)</span> <span class="link-arrow" aria-hidden="true">➚</span></a></p>
+      </div>
+    </div>
+    
+    <div class="modal-overlay" id="premiumModal" onclick="this.classList.remove('active')">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="PremiumUUID" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="document.getElementById('premiumModal').classList.remove('active')" title="close">x</button>
+        <p><strong>PremiumUUID — Minecraft Plugin</strong><br><br>On servers with <code>online-mode=false</code>, a player with a premium account joins with a UUID that differs from the real one and loses items, stats and permissions. PremiumUUID fixes that: when the player joins, it checks whether the name belongs to a premium Mojang account and, if it does, uses its real UUID.<span class="modal-gallery"><button class="modal-shot" type="button" aria-label="Enlarge: PremiumUUID documentation home page, with a summary of the plugin and its main features"><img class="shot-light" src="/v1/assets/img/projects/premiumuuid-home-light.webp" width="1100" height="687" loading="lazy" alt="PremiumUUID documentation home page, with a summary of the plugin and its main features"><img class="shot-dark" src="/v1/assets/img/projects/premiumuuid-home-dark.webp" width="1100" height="687" loading="lazy" alt="PremiumUUID documentation home page, with a summary of the plugin and its main features"></button><button class="modal-shot" type="button" aria-label="Enlarge: The How it works page of the documentation, with the steps the plugin follows to pick the UUID at login"><img class="shot-light" src="/v1/assets/img/projects/premiumuuid-how-light.webp" width="1100" height="687" loading="lazy" alt="The How it works page of the documentation, with the steps the plugin follows to pick the UUID at login"><img class="shot-dark" src="/v1/assets/img/projects/premiumuuid-how-dark.webp" width="1100" height="687" loading="lazy" alt="The How it works page of the documentation, with the steps the plugin follows to pick the UUID at login"></button></span>• <strong>Resolved at Login:</strong> It looks the name up on the Mojang API in <code>AsyncPlayerPreLoginEvent</code>, before the player is created. Premium accounts get their real UUID, and everyone else keeps the offline one.<br>• <strong>Disk Cache:</strong> Answers are stored in <code>uuid-cache.yml</code> with a configurable TTL (24 hours by default), so Mojang is not queried on every join.<br>• <strong>Never Blocks a Login:</strong> If Mojang is slow, down or rate limiting (HTTP 429), it uses the expired cache entry or the offline UUID, never waiting past <code>timeout-ms</code>.<br>• <strong>Per-Name Overrides:</strong> Turns the premium check on or off for a single name, regardless of the global setting, even before that player first joins.<br>• <strong>Identity-Aware Bans:</strong> A ban on any known identity of a name (offline UUID, premium UUID or the name itself) is enforced, so nobody gets around a ban by switching UUIDs.<br>• <strong>Admin Commands:</strong> <code>/premiumuuid</code> (or <code>/puuid</code>) reloads the config, shows a player's state, clears the cache and sets the overrides.<br>• <strong>Tested End to End:</strong> Written in Java for Paper and tested on seven Paper versions (1.21.1 to 26.3) on every commit, under the GPLv3 license.<br><br>It does not prove that the player owns the account, so it is only meant for private, trusted servers.<br><br><a href="https://premiumuuid.cotoo.dev" target="_blank" rel="noopener"><span class="modal-link-text">premiumuuid.cotoo.dev</span> <span class="link-arrow" aria-hidden="true">➚</span></a><br><a href="https://modrinth.com/plugin/premiumuuid" target="_blank" rel="noopener"><span class="modal-link-text">modrinth.com/plugin/premiumuuid</span> <span class="link-arrow" aria-hidden="true">➚</span></a><br><a href="https://github.com/rouri404/premium-uuid" target="_blank" rel="noopener"><span class="modal-link-text">github.com/rouri404/premium-uuid</span> <span class="link-arrow" aria-hidden="true">➚</span></a></p>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="devdeckModal" onclick="this.classList.remove('active')">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="devdeck" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="document.getElementById('devdeckModal').classList.remove('active')" title="close">x</button>
+        <p><strong>devdeck — Your GitHub as a Card</strong><br><br>Type a GitHub username and the card is ready at once: stats, rarity and type computed from the public profile, with a sheet that explains where each number comes from. Then two devs sit at the same table and battle with cards in real time.<span class="modal-gallery"><button class="modal-shot" type="button" aria-label="Enlarge: devdeck home page, with the GitHub username field and two face-down cards"><img src="/v1/assets/img/projects/devdeck-home.webp" width="1100" height="687" loading="lazy" alt="devdeck home page, with the GitHub username field and two face-down cards"></button><button class="modal-shot" type="button" aria-label="Enlarge: My card on devdeck, with its overall score, isometric city and two attacks"><img src="/v1/assets/img/projects/devdeck-card.webp" width="1100" height="687" loading="lazy" alt="My card on devdeck, with its overall score, isometric city and two attacks"></button></span>• <strong>Card:</strong> The type comes from the main language, rarity from stars and recent activity, and experience evolves the card from bit to terabyte.<br>• <strong>Live Battle:</strong> Each round lasts 15 seconds, both cards flip together and a challenge is a link.<br>• <strong>No Cheating:</strong> The server decides every play and only reveals the opponent's card after both have played.<br>• <strong>In a README:</strong> The card comes as PNG or SVG, light or dark, in Portuguese or English.<br><br><a href="https://devdeck.cotoo.dev" target="_blank" rel="noopener"><span class="modal-link-text">devdeck.cotoo.dev</span> <span class="link-arrow" aria-hidden="true">➚</span></a></p>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="dorsalModal" onclick="this.classList.remove('active')">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="Dorsal" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="document.getElementById('dorsalModal').classList.remove('active')" title="close">x</button>
+        <p><strong>Dorsal — Attack Shark X85 Pro Configurator</strong><br><br>The X85 Pro is officially configured only through a Windows executable and the qmk.top website, which talks to the keyboard over WebHID. On Linux neither works: only root can open <code>hidraw</code> devices, and the X85's firmware is not even in the site's catalog. Dorsal rebuilds the keyboard's protocol from scratch and ships the full configurator as a website, an AppImage and a small window just for the screen.<span class="modal-gallery"><button class="modal-shot" type="button" aria-label="Enlarge: The X85 Pro in 3D in Dorsal, with rainbow lighting and the clock on the TFT screen"><img src="/v1/assets/img/projects/dorsal-keyboard.webp" width="1100" height="671" loading="lazy" alt="The X85 Pro in 3D in Dorsal, with rainbow lighting and the clock on the TFT screen"></button><button class="modal-shot" type="button" aria-label="Enlarge: TFT screen editor, with an image framed on the 3D keyboard's screen and the zoom and send buttons"><img src="/v1/assets/img/projects/dorsal-screen-en.webp" width="1100" height="739" loading="lazy" alt="TFT screen editor, with an image framed on the 3D keyboard's screen and the zoom and send buttons"></button></span>• <strong>Reverse Engineering:</strong> The protocol was rebuilt from the behavior of the keyboard and the official website, with no proprietary code copied, and it is documented with reads and writes confirmed on the real keyboard: feature reports, both checksum types and the chunked screen upload.<br>• <strong>TFT Screen:</strong> Sends images and GIFs of up to 60 frames (128 × 128, RGB565), framed by dragging and zooming, and sets the keyboard's clock. Uploads keep going with the window in the background.<br>• <strong>Keys and Knob:</strong> Remaps the normal layer, the layer while holding Fn and the knob (press and turn), with changed keys highlighted and a way back to factory defaults.<br>• <strong>Lighting:</strong> The 21 key effects and the 5 side-light effects, with color, brightness and speed, animated on the 3D model before you apply them.<br>• <strong>System:</strong> Polling rate (125 to 8000 Hz), debounce, sleep on 2.4G and Bluetooth, JSON backup and factory reset.<br>• <strong>One Codebase, Three Forms:</strong> A React and Three.js website that runs in the browser over WebHID, an Electron AppImage with its own window and Dorsal Screen, a small window just for changing the screen's picture.<br>• <strong>Demo Mode:</strong> With no keyboard at hand, <code>?demo</code> in the address replays real answers from an X85 Pro, and writes stay in memory.<br><br>Macros and firmware updates are left out on purpose, because of the risk of bricking the keyboard.<br><br><a href="https://dorsal.cotoo.dev" target="_blank" rel="noopener"><span class="modal-link-text">dorsal.cotoo.dev</span> <span class="link-arrow" aria-hidden="true">➚</span></a><br><a href="https://github.com/rouri404/dorsal" target="_blank" rel="noopener"><span class="modal-link-text">github.com/rouri404/dorsal</span> <span class="link-arrow" aria-hidden="true">➚</span></a></p>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="actionsModal" onclick="this.classList.remove('active')">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="Actions Heartbeat (Under Construction)" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="document.getElementById('actionsModal').classList.remove('active')" title="close">x</button>
+        <p><strong>Actions Heartbeat (Under Construction)</strong><br><br>A dead man's switch SaaS that monitors GitHub Actions cron workflows. Built from scratch with FastAPI, MongoDB, Redis and React, wrapped in its own design system inspired by electrocardiogram traces. The repository and an architecture case study are coming soon.</p>
+      </div>
+    </div>
+    
+    <div class="modal-overlay" id="cadernoModal" onclick="this.classList.remove('active')">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="Digital Notebook (Under Construction)" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="document.getElementById('cadernoModal').classList.remove('active')" title="close">x</button>
+        <p><strong>Digital Notebook (Under Construction)</strong><br><br>An embedded hardware project that connects an ESP32 to a 7-inch touchscreen. The local interface is drawn with LVGL and the data syncs in real time over SignalR/WebSockets. It uses Azure AI Vision for OCR straight from the device. The full documentation and source code will be open soon.</p>
+      </div>
+    </div>
+    
+    <script src="/v1/assets/js/i18n-en.js"></script>
+    <script src="/v1/assets/js/i18n.js"></script>
+    <script src="/v1/assets/js/script.js"></script>
+    <script src="/v1/assets/js/mascot.js"></script>
+    <script src="/v1/assets/js/terminal.js"></script>
+    <script src="/v1/assets/js/party.js"></script>
+    <script src="/v1/assets/js/heatmap.js"></script>
+  </body>
+</html>

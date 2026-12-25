@@ -1,16 +1,20 @@
 /* Tux mascot, shared by the home page and the blog. Built by assets/js/mascot.js */
 :root,
 [data-theme="light"] {
-  --mascot-white: #2e6b2a;
-  --mascot-accent: #8f5000;
+  --mascot-body: #232326;
+  --mascot-white: #b4b4ae;
+  --mascot-accent: #e08f00;
   /* The Santa hat of the December skin */
   --mascot-red: #b3261e;
+  --mascot-headphones: #1f7a3d;
 }
 
 [data-theme="dark"] {
-  --mascot-white: #d4ecd0;
-  --mascot-accent: #b7d96a;
+  --mascot-body: #66676e;
+  --mascot-white: #ecece6;
+  --mascot-accent: #f7b91f;
   --mascot-red: #f0675c;
+  --mascot-headphones: #5fbf7b;
 }
 
 /* A fixed layer the script moves around the screen with transform */
@@ -22,6 +26,21 @@
   pointer-events: none;
   color: var(--text-color);
   will-change: translate, scale;
+}
+
+/* The ice he slides on (ice.js): over the page, right behind him */
+.ice {
+  position: fixed;
+  left: 0;
+  z-index: 39;
+  display: none;
+  width: 100%;
+  color: var(--text-muted, var(--text-color));
+  pointer-events: none;
+}
+
+.ice.is-on {
+  display: block;
 }
 
 .mascot {
@@ -66,7 +85,7 @@
   outline-offset: 6px;
 }
 
-/* Speech bubble, shown when Tux waits at the end of the home page. The script draws it as a pixel-art ellipse */
+/* Speech bubble, shown when Tux waits at the end of the home page. The script draws it as a pixel-art cloud */
 .mascot-bubble {
   position: absolute;
   left: 0;
@@ -205,7 +224,7 @@ body.is-transitioning .mascot-bubble-art .f {
   border: 2px solid rgba(255, 255, 255, 0.75);
   background: rgba(5, 3, 13, 0.72);
   color: #fff;
-  font-family: "Tiny5", sans-serif;
+  font-family: "Familjen Grotesk", sans-serif;
   font-size: 0.85rem;
   cursor: pointer;
   touch-action: manipulation;

@@ -2,8 +2,8 @@
 // Model: "Tux" by Andy Cuccaro (CC BY 4.0), reduced by scripts/build-tux-model.js
 //
 // One fixed layer that moves around the screen:
-//   home hero    -> bottom center
-//   home menu    -> waits at the end of the page, with a speech bubble
+//   home hero    -> bottom center; the scroll sends him sliding on his belly along the first line of the page and away
+//   home end     -> he slides in from the other side, stands up on the ice there and fetches what is thrown (footer.js)
 //   blog         -> bottom left corner, out of the way (or at the end of the page on narrow screens); on /uses he
 //                   sits at an old CRT computer, typing
 //   dragged      -> on the home hero only, he stays wherever he was dropped until the tab is closed; the menu and the blog always send him back to their own spot
@@ -31,6 +31,7 @@
   const CREDIT_GAP = 24;
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const touchScreen = window.matchMedia("(pointer: coarse)");
 
   // Where Tux was when the previous page closed
   let saved = null;
@@ -84,11 +85,14 @@
   // The block Tux follows when he waits at the end of a page
   let spot = null;
   const spotParent = isHome ? document.querySelector(".scroll-wrapper") : document.querySelector(".blog-main");
+  // The home page ends in ice, whose line is where that block does, and there he has something to fetch (footer.js)
+  const floor = isHome ? document.getElementById("iceFloor") : null;
+  const toy = floor && window.iceToy;
   if (spotParent) {
     spot = document.createElement("div");
     spot.className = "mascot-spot";
     spot.setAttribute("aria-hidden", "true");
-    spotParent.appendChild(spot);
+    (floor || spotParent).appendChild(spot);
   }
 
   // Characters ordered by ink density, from empty to solid
@@ -97,7 +101,6 @@
 
   // Material: 0 black, 1 white, 2 accent (beak and feet), 3 seasonal colour (the Santa hat), 4 the screen of his
   // computer on /uses, drawn as scrolling code instead of shading
-  const ALBEDO = [0.16, 0.95, 0.62, 0.55, 0.3];
 
   // Subsamples per cell side: they give the edges a coverage instead of a hard cut
   const SS = 2;
@@ -193,6 +196,56 @@
   // Holding the balloon: his right flipper is folded into his side (it is part of the body mesh, so bending it would
   // drag the side along) and drawn again on its own, slim and raised from the shoulder to "hand"
   const HOLD = { shoulder: [0.48, 0.28, 0.12], hand: [1.15, -0.3, 0.32] };
+
+  // Sliding on his belly, after Tux Racer: his neck bends back so that he looks where he goes, his feet trail behind and
+  // his flippers sweep back, each about its own joint [y, z]; then the whole of him tips forward. "yaw" is how far he
+  // turns from the reader to face the way he slides, and "view" how much of him is seen from above
+  const BELLY = {
+    tip: 1.62, yaw: 0.95, view: 0.14,
+    neck: 1.9, neckAt: [0.32, -0.25], feet: 2.88, feetAt: [-1.12, 0.3], back: 0.9, out: 1.3, wingAt: [0.3, -0.05],
+  };
+
+  // How much of each turn a vertex takes. His beak and whatever he wears on his head follow the head as one piece, and what
+  // he holds (from heldV on) stays as it is
+  function bellyWeights(m, bodyV, heldV) {
+    m.neck = new Float32Array(m.V);
+    m.foot = new Uint8Array(m.V);
+    m.wing = new Float32Array(m.V);
+    for (let i = 0; i < heldV; i++) {
+      const x = m.pos[i * 3], y = m.pos[i * 3 + 1], z = m.pos[i * 3 + 2];
+      // The tips of his flippers rest on his legs, in front of his belly
+      const hand = y < -0.15 && y > -0.8 ? clamp((z - 0.42) / 0.06, 0, 1) : 0;
+      const wing = i < bodyV && m.mats[i] === 0 ? Math.max(flipperWeight(x, y, z), hand) : 0;
+      if (wing) m.wing[i] = Math.sign(x) * wing;
+      else if (i < bodyV && m.mats[i] === 2 && y < 0.2) m.foot[i] = 1;
+      else {
+        const t = clamp(y / 0.52, 0, 1);
+        m.neck[i] = (i >= bodyV || m.mats[i] === 2) && y > 0.3 ? 1 : t * t * (3 - 2 * t);
+      }
+    }
+    return m;
+  }
+
+  // One vertex of the pose, k of the way down (o = 0 for a normal, which only turns)
+  const bent = [0, 0, 0];
+  function bend(m, i, x, y, z, k, o) {
+    const wing = m.wing[i];
+    const at = wing ? BELLY.wingAt : m.foot[i] ? BELLY.feetAt : BELLY.neckAt;
+    const a = k * (wing ? BELLY.back * Math.abs(wing) : m.foot[i] ? -BELLY.feet : -BELLY.neck * m.neck[i]);
+    const c = Math.cos(a), s = Math.sin(a);
+    const dy = y - at[0] * o, dz = z - at[1] * o;
+    y = dy * c - dz * s;
+    z = dy * s + dz * c + at[1] * o;
+    if (wing) {
+      const b = BELLY.out * wing * k;
+      const dx = x - Math.sign(wing) * 0.5 * o;
+      x = dx * Math.cos(b) - y * Math.sin(b) + Math.sign(wing) * 0.5 * o;
+      y = dx * Math.sin(b) + y * Math.cos(b);
+    }
+    bent[0] = x;
+    bent[1] = y + at[0] * o;
+    bent[2] = z;
+  }
 
   // Easter Sunday for a year (the Gregorian computus)
   function easter(y) {
@@ -428,9 +481,9 @@
           ny /= n;
           return [c[0] + 0.055 * (Math.cos(b) * nx), c[1] + 0.055 * (Math.cos(b) * ny), -0.02 + 0.055 * Math.sin(b)];
         },
-        24, 6, (u) => [0.47 * Math.cos(Math.PI * u), 0.72 + 0.66 * Math.sin(Math.PI * u), -0.02], () => 1
+        24, 6, (u) => [0.47 * Math.cos(Math.PI * u), 0.72 + 0.66 * Math.sin(Math.PI * u), -0.02], () => 3
       );
-      for (const side of [-1, 1]) sphere(side * 0.46, 0.72, -0.02, 0.11, 0.2, 0.2, 1);
+      for (const side of [-1, 1]) sphere(side * 0.46, 0.72, -0.02, 0.11, 0.2, 0.2, 3);
     } else if (skin === "coroa") {
       // A crown: a gold band with five points, each ending in a white bead
       const xf = rotX(-0.1, 1.02, 0);
@@ -532,9 +585,10 @@
   function withSkin(base, skin, party = false) {
     // He holds a balloon at the party and with the party hat, except at the desk, where his flippers are on the keys
     const balloon = (party || skin === "festa") && !atDesk;
-    if (!skin && !atDesk && !balloon) return base;
+    if (!skin && !atDesk && !balloon) return base.neck ? base : bellyWeights(base, base.V, base.V);
     const parts = [base];
     if (skin) parts.push(buildSkin(skin));
+    const heldV = parts.reduce((n, p) => n + p.pos.length / 3, 0);
     if (balloon) parts.push(buildSkin("balao"));
     // Vertices before bobV are Tux, his hat and the balloon, the only ones that nod while he types
     const bobV = parts.reduce((n, p) => n + p.pos.length / 3, 0);
@@ -631,10 +685,11 @@
         if (flip[i]) place(alt, i * 3, true, false);
       }
     }
-    return {
+    const built = {
       V, T, pos, nor, mats, idx, skin, bobV: atDesk ? bobV : 0, flip, alt, sway,
       sx: new Float32Array(V), sy: new Float32Array(V), sz: new Float32Array(V), lum: new Float32Array(V),
     };
+    return atDesk ? built : bellyWeights(built, base.V, heldV);
   }
 
   // Size and screen position
@@ -656,17 +711,71 @@
     H = baseH * boost;
     box.style.width = W + "px";
     box.style.height = H + "px";
-    if (spot) spot.style.height = Math.round(baseH + 134 + 44) + "px";
+    if (spot) spot.style.height = Math.round(floor ? baseH * STAND + 104 : baseH + 134 + 44) + "px";
+    measureLine();
   }
 
-  const heroActive = () => hero.classList.contains("active");
+  // On the home page he goes with the passage between the opening and the content (see "pass" in script.js, where "inside",
+  // "trip" and "runway" come from). One push and he drops on his belly; the first line of the content comes up to him, and
+  // he rides it while he slides off the screen. Going back he slides in along it and stands up in his place. At the end of
+  // the page he comes in from the other side
+  const atOpening = () => isHome && !inside && !trip;
+  // Out of sight: past the side of the screen
+  let gone = false;
+  // He belongs to the opening until he has left it, and to the end of the page until the page has taken him away
+  const heroActive = () => isHome && (mode === "follow" ? !inside && !onScreen : !inside || (mode === "opening" && !gone));
+  const line = isHome ? document.querySelector(".menu-content .eyebrow") : null;
+  // From the top of his box to the ground he lies on, and to the one he stands on, as a fraction of its height
+  const GROUND = 0.876;
+  const STAND = 0.94;
+  // How far the page goes before the line is under him, and how far it has carried him by then
+  let boardAt = 0;
+  const carried = (at) => Math.max(0, at - boardAt);
+  // The titles along the line, as [left, right], and how far their letters lift him above its rule
+  let words = [];
+  const WORD = 8;
+
+  function measureLine() {
+    if (!line) return;
+    const { top, height } = line.getBoundingClientRect();
+    boardAt = Math.max(0, top + height / 2 + pageAt() - floorY() - baseW * (340 / 300) * GROUND);
+    words = [...document.querySelectorAll(".menu-content .eyebrow")].filter((el) => Math.abs(el.getBoundingClientRect().top - top) < 4).map((el) => {
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      const { left, right } = text.getBoundingClientRect();
+      return [left, right];
+    });
+  }
+
+  // The browser itself carries his layer with the page, so he never trembles over the line. Not during the party, which
+  // scales the layer and would scale this along with it
+  let ride = null;
+  let rideTrip = null;
+  function updateRide() {
+    const now = isHome && mode === "opening" && !boosted ? trip : null;
+    // Whatever is left of his way out goes on along the line, already in its place
+    if (now === rideTrip || (!now && inside && !gone && !boosted)) return;
+    const before = ride;
+    rideTrip = now;
+    ride = now && now.play(box, (at) => ({ transform: `translateY(${-carried(at)}px)` }));
+    if (before) before.cancel();
+    // The ice goes along with him, and stays with the line when he is gone
+    if (now && window.iceRide) window.iceRide.carry(now, (at) => ({ transform: `translateY(${-carried(at)}px)` }));
+  }
+
+  // Where he stands on the opening: under its text, with room for his speech bubble on phones
+  function floorY() {
+    const h = (baseW * 340) / 300;
+    if (vw >= 700) return vh - h - CREDIT_GAP - 48;
+    return Math.max(hero.querySelector(".hint").offsetTop + 30, vh - h - CREDIT_GAP - 40);
+  }
   // Only the home hero lets him be moved, and not on short screens (a phone on its side), where he is not shown at all
-  const canDrag = () => isHome && heroActive() && vh >= 560;
+  const canDrag = () => atOpening() && vh >= 560;
 
   function follow() {
     if (!spot) return { mode: "away", x: (vw - W) / 2, y: vh + 40 };
     const r = spot.getBoundingClientRect();
-    return { mode: "follow", x: r.left + (r.width - W) / 2, y: r.bottom - H - CREDIT_GAP - 20 };
+    return { mode: "follow", x: r.left + (r.width - W) / 2, y: r.bottom - (floor ? H * STAND : H + CREDIT_GAP + 20) };
   }
 
   function targetFor() {
@@ -689,23 +798,12 @@
   }
 
   function homeTarget() {
-    if (perch && canDrag()) return { mode: "fixed", x: perch.fx * Math.max(0, vw - W), y: perch.fy * Math.max(0, vh - H) };
     if (isHome) {
-      if (heroActive()) {
-        if (vh < 560) return { mode: "away", x: (vw - W) / 2, y: vh + 40 };
-        if (vw < 700) {
-          // On phones he stands just above the Spotify widget, leaving room under the hint for his speech bubble
-          const hint = hero.querySelector(".hint");
-          const widget = document.querySelector(".spotify-widget");
-          if (hint && widget) {
-            const top = hint.getBoundingClientRect().bottom;
-            const bottom = widget.getBoundingClientRect().top;
-            return { mode: "fixed", x: (vw - W) / 2, y: Math.max(top, bottom - H - 12) };
-          }
-        }
-        return { mode: "fixed", x: (vw - W) / 2, y: vh - H - CREDIT_GAP - (vw < 700 ? 100 : 48) };
-      }
-      return follow();
+      if (!heroActive()) return follow();
+      if (vh < 560) return { mode: "away", x: (vw - W) / 2, y: vh + 40 };
+      // Wherever he was left, he drops to the floor when the page starts to move
+      if (perch) return { mode: "opening", x: perch.fx * Math.max(0, vw - W), y: atOpening() ? perch.fy * Math.max(0, vh - H) : floorY() };
+      return { mode: "opening", x: (vw - W) / 2, y: floorY() };
     }
 
     // Blog: the bottom left corner when there is room beside the text (the right side has the table of
@@ -715,32 +813,287 @@
   }
 
   let pos = null;
+  // Where he is on the screen: "pos" plus his slide
+  const seen = { x: 0, y: 0 };
   let mode = "";
   let modeSince = 0;
   let onScreen = false;
+
+  // The slide: 0 in his place, 1 off the screen on the right, -1 off it on the left, and its speed, in those per second.
+  // He leaves at full speed, and arrives braking all the way, as on ice
+  const GO = 1.9;
+  const BRAKE = { opening: 3.2, follow: 1.5 };
+  let slide = 0;
+  let speed = 0;
+  // Coming back he waits for the line to go down this much of his height, so he does not cross the header
+  const CLEAR = 0.3;
+  // 0 standing, 1 on his belly: a spring, so he never stops halfway down
+  let lie = 0;
+  let lieSpeed = 0;
+  let downAt = -1e9;
+  // The side he faces on his belly: -1 left, 1 right
+  let heading = 1;
+  // At the end of the page he comes once there is ground for him on the screen, and leaves with it
+  let called = false;
+  // What was thrown for him: 1 he has seen it go, 2 he is after it, 3 both are off the screen, on their way round the world
+  let errand = 0;
+  let errandAt = 0;
+  let sees = 0;
+  const AWAY = 520;
+
+  // On that ice he is part of the page, so nothing trembles between him and the line under his feet as it scrolls.
+  // Everywhere else he is a layer over it
+  let docked = false;
+  let dockY = 0;
+  // Where that line is on his canvas
+  let glass = 0;
+  function dock(on) {
+    if (on === docked) return;
+    docked = on;
+    dropRun();
+    (on ? floor : document.body).appendChild(box);
+    box.classList.toggle("is-docked", on);
+    if (window.iceRide) window.iceRide.dock(on ? floor : null);
+  }
+
+  // The page fades out above the bottom of the screen (see #stage-menu in style.css), and at its end so does he
+  const stageMenu = document.getElementById("stage-menu");
+  const fadeEnd = () => vh - 90 - (vw <= 600 ? parseFloat(stageMenu.style.getPropertyValue("--fade-bottom")) || 0 : 0);
+  let mask = "";
+  function setFade(bottom) {
+    const at = Math.round(bottom + H * 0.3);
+    const next = at < H * 1.6 ? `linear-gradient(#000 ${at - 50}px, transparent ${at}px)` : "";
+    if (next === mask) return;
+    mask = next;
+    for (const el of box.querySelectorAll(".mascot")) el.style.maskImage = el.style.webkitMaskImage = mask;
+  }
+
+  // One stretch of the slide towards where he is going
+  function push(s, goal, ms) {
+    for (let left = ms; left > 0; left -= 8) {
+      const h = Math.min(left, 8) / 1000;
+      const to = goal - s.slide;
+      const want = Math.sign(to) * (goal ? GO : Math.min(GO, Math.sqrt(2 * (BRAKE[mode] || 1) * Math.abs(to))));
+      const braking = want * s.speed > 0 && Math.abs(want) < Math.abs(s.speed);
+      s.speed += (want - s.speed) * (1 - Math.exp(-h / (braking ? 0.03 : 0.12)));
+      s.slide += s.speed * h;
+      if (Math.abs(s.slide) > 1) {
+        s.slide = Math.sign(s.slide);
+        s.speed = 0;
+      }
+      if (!goal && Math.abs(s.slide) < 0.004 && Math.abs(s.speed) < 0.3) s.slide = s.speed = 0;
+    }
+  }
+
+  const slideX = (x, s) => x + s * (s > 0 ? vw - x + W * 0.3 : x + W * 1.3);
+  // Over a title he goes on top of its letters, and slips off them onto the rule
+  const overWords = (x, at) => Math.max(0, ...words.map(([a, b]) => 1 - Math.max(0, a - x - W * 0.83, x + W * 0.17 - b) / 30)) * clamp(at - boardAt + WORD, 0, WORD);
+  const openingGoal = (at) => (inside || at > runway - H * CLEAR ? 1 : 0);
+
+  // The whole slide of a passage is worked out as it starts and handed to the browser, as the page's own move is: a late frame
+  // of the script then costs him a pose, and never a jump. The script follows the same track to know where he is
+  const TICK = 1000 / 60;
+  let track = null;
+  let lastPlanned = null;
+  function dropTrack() {
+    if (track) track.move.cancel();
+    track = null;
+  }
+  function planTrack(now, t) {
+    dropTrack();
+    const s = { slide, speed };
+    const at = { x: pos.x, y: pos.y };
+    const points = [];
+    const k = 1 - Math.exp(-TICK / 140);
+    for (let ms = 0; ms < 4000; ms += TICK) {
+      const page = trip.at(now + ms);
+      const x = slideX(at.x, s.slide);
+      points.push({ ...s, px: at.x, py: at.y, x, y: at.y - overWords(x, page) });
+      const goal = openingGoal(page);
+      if (ms > 200 && !s.speed && s.slide === goal && Math.abs(page - trip.to) < 0.5) break;
+      push(s, goal, TICK);
+      at.x += (t.x - at.x) * k;
+      at.y += (t.y - at.y) * k;
+    }
+    const move = box.animate(points.map((p) => ({ translate: `${p.x.toFixed(2)}px ${p.y.toFixed(2)}px` })), { duration: (points.length - 1) * TICK, fill: "forwards" });
+    move.startTime = now;
+    track = { trip, inside, points, start: now, move };
+  }
+  function followTrack(now) {
+    const { points, start } = track;
+    const i = (now - start) / TICK;
+    if (i >= points.length - 1) {
+      const end = points[points.length - 1];
+      ({ slide, speed } = end);
+      Object.assign(pos, { x: end.px, y: end.py });
+      return dropTrack();
+    }
+    const a = points[Math.max(0, Math.floor(i))], b = points[Math.max(0, Math.floor(i)) + 1], f = Math.max(0, i % 1);
+    const mix = (key) => a[key] + (b[key] - a[key]) * f;
+    slide = mix("slide");
+    speed = mix("speed");
+    Object.assign(pos, { x: mix("px"), y: mix("py") });
+  }
+
+  // His runs on the ice of the page are worked out ahead too, and what he brings goes along the same way
+  let run = null;
+  function dropRun() {
+    if (run) run.move.cancel();
+    run = null;
+  }
+  function planRun(now, goal) {
+    dropRun();
+    const s = { slide, speed };
+    const points = [];
+    for (let ms = 0; ms < 4000; ms += TICK) {
+      points.push({ ...s, x: slideX(pos.x, s.slide) });
+      if (s.slide === goal && !s.speed) break;
+      push(s, goal, TICK);
+    }
+    const move = box.animate(points.map((p) => ({ translate: `${p.x.toFixed(2)}px ${dockY}px` })), { duration: (points.length - 1) * TICK, fill: "forwards" });
+    move.startTime = now;
+    if (toy && slide < 0) toy.come(points.map((p) => p.x + W / 2), TICK, now, W, H);
+    run = { goal, points, start: now, move };
+  }
+  function followRun(now) {
+    const { points, start } = run;
+    const i = Math.max(0, (now - start) / TICK);
+    const a = points[Math.min(points.length - 1, Math.floor(i))], b = points[Math.min(points.length - 1, Math.floor(i) + 1)];
+    slide = a.slide + (b.slide - a.slide) * (i % 1);
+    speed = a.speed + (b.speed - a.speed) * (i % 1);
+    if (a === b) dropRun();
+  }
+
+  function updateSlide(now, dt, first) {
+    const calm = reduceMotion.matches;
+    let goal = 0;
+    if (mode === "opening") goal = openingGoal(trip ? pageAt(now) : 0);
+    else if (mode === "follow" && isHome) {
+      const room = fadeEnd() - pos.y;
+      if (room < 0) {
+        called = false;
+        slide = -1;
+        speed = 0;
+        dropRun();
+        if (toy) toy.hide(!!errand);
+        errand = 0;
+      } else if (room > H * STAND + 40) called = true;
+      if (errand === 1 && now - errandAt > sees) errand = 2;
+      if (errand === 2 && slide === 1) {
+        errand = 3;
+        errandAt = now;
+      }
+      if (errand === 3 && now - errandAt > AWAY) {
+        errand = 0;
+        slide = -1;
+        toy.hide(true);
+      }
+      goal = !called ? -1 : errand > 1 ? 1 : 0;
+    }
+    // A jump to the content leaves nothing of him behind
+    if (calm || first || (mode === "opening" && inside && !trip && !ride)) {
+      slide = goal;
+      speed = 0;
+    }
+    if (docked && !calm && !first && slide !== goal && (!run || run.goal !== goal)) planRun(now, goal);
+    if (track) followTrack(now);
+    else if (run) followRun(now);
+    else {
+      const s = { slide, speed };
+      push(s, goal, Math.min(dt, 100));
+      ({ slide, speed } = s);
+    }
+    // He gets up with what is left of the slide
+    const down = !calm && ((mode === "opening" && goal === 1) || errand > 1 || Math.abs(slide) > 0.05);
+    if (down) downAt = now;
+    if (calm || first) lie = down ? 1 : 0;
+    for (let left = Math.min(dt, 100); left > 0; left -= 8) {
+      const h = Math.min(left, 8) / 1000;
+      lieSpeed += (((down ? 1 : 0) - lie) * 190 - lieSpeed * 17) * h;
+      lie += lieSpeed * h;
+    }
+    if (!down && Math.abs(lie) < 0.001 && Math.abs(lieSpeed) < 0.01) lie = lieSpeed = 0;
+    // He faces the way he goes
+    if (Math.abs(speed) > 0.1) heading += (Math.sign(speed) - heading) * (1 - Math.exp(-dt / 90));
+    if (!lie) heading = 1;
+    if (docked && toy && called && !slide && !speed && !errand) toy.rest(pos.x + W / 2, W, H);
+  }
+
+  if (toy) {
+    window.addEventListener("mascot:fetch", (e) => {
+      hush();
+      errand = 1;
+      errandAt = performance.now();
+      sees = e.detail.wait;
+    });
+  }
 
   function updatePosition(now, dt) {
     // The stage changed (or the screen turned) while he was held: let go
     if (drag && !canDrag()) endDrag();
     box.classList.toggle("is-draggable", canDrag());
+    // On a touch screen the finger goes through him wherever it cannot drag him, or the page under him would not scroll
+    hit.style.pointerEvents = isHome && touchScreen.matches && !canDrag() && !docked ? "none" : "";
     const t = targetFor();
+    const first = !mode;
     if (t.mode !== mode) {
+      const ends = [mode, t.mode].includes("opening") && [mode, t.mode].includes("follow");
       mode = t.mode;
       modeSince = now;
+      // He goes from one end of the page to the other out of sight
+      if (isHome && (first || ends)) {
+        modeSince = -1e9;
+        if (ends) {
+          Object.assign(pos, { x: t.x, y: t.y });
+          slide = mode === "opening" ? 1 : -1;
+          heading = -slide;
+          speed = 0;
+          lie = 1;
+        }
+      }
+    }
+    dock(!!floor && mode === "follow" && !boosted && partyStart < 0);
+    const planned = mode === "opening" && !boosted && !reduceMotion.matches && !dragging() && !first;
+    if (track && (!planned || (trip ? trip !== track.trip : inside !== track.inside))) dropTrack();
+    // Only the home page has the passage
+    if (mode === "opening") {
+      if (!track && planned && trip && trip !== lastPlanned) planTrack(now, t);
+      lastPlanned = trip;
     }
     const k = 1 - Math.exp(-dt / 140);
     // At the end of a page he sticks to the page, so scrolling does not make him lag behind
     if (dragging() || (mode === "follow" && now - modeSince > 1400)) {
       pos.x = t.x;
       pos.y = t.y;
-    } else {
+    } else if (!track) {
       pos.x += (t.x - pos.x) * k;
       pos.y += (t.y - pos.y) * k;
     }
+    // Inside the page, still on whole pixels of the screen
+    const ice = docked ? floor.getBoundingClientRect() : null;
+    if (ice && !trip) dockY = Math.round(ice.top + scroller.scrollTop + pos.y - ice.top) - (ice.top + scroller.scrollTop);
+    if (ice) glass = ice.height - dockY + H * 0.3;
+    updateRide();
+    updateSlide(now, dt, first);
+
+    const at = isHome ? pageAt(now) : 0;
+    const wasX = seen.x;
+    const x = (seen.x = slideX(pos.x, slide));
+    const y = mode === "opening" ? pos.y - overWords(x, at) : pos.y;
+    seen.y = ride ? y - carried(at) : y;
+    gone = isHome && (Math.abs(slide) > 0.995 || seen.y < -H * 1.2);
+    if (window.iceRide && isHome && !boosted && !reduceMotion.matches) {
+      const far = mode === "opening" ? at / runway : 0;
+      window.iceRide.step({ x, w: W, h: H, ground: ice ? ice.height : pos.y + H * GROUND, speed: first || !dt ? 0 : ((x - wasX) / dt) * 1000, heading, lie, far, dt });
+    }
     // The translate property, not transform: the CSS scale applies after it, so it scales around the box and leaves its position alone
     // Whole pixels: a fractional offset smears the characters and the cloud's edges
-    box.style.translate = `${Math.round(pos.x)}px ${Math.round(pos.y)}px`;
-    onScreen = pos.y + H > 0 && pos.y < vh && pos.x + W > 0 && pos.x < vw;
+    box.style.translate = ice ? `${Math.round(x - ice.left)}px ${dockY}px` : `${Math.round(x)}px ${Math.round(y)}px`;
+    box.style.visibility = gone ? "hidden" : "";
+    // Along with a bubble still on its way out, which goes by its own visibility
+    box.style.opacity = gone ? 0 : "";
+    setFade(isHome && mode === "follow" && !docked ? fadeEnd() - seen.y : vh);
+    onScreen = !gone && seen.y + H > 0 && seen.y < vh && x + W * 1.3 > 0 && x - W * 0.3 < vw;
   }
 
   // Thought bubble: a pixel-art cloud up and to the side of his head, joined to it by a trail of dots
@@ -892,7 +1245,8 @@
       const dist = re + rh + TRAIL;
       // Some slack before it goes back to the right, so it does not flip back and forth while he walks
       const room = vw - 8 - (pos.x + hx + dist * Math.cos(ang) + a);
-      const side = room < 0 ? -1 : room > 48 ? 1 : bubbleSide;
+      // On the ice what he fetches is on his right, and the cloud goes over his other shoulder
+      const side = docked ? -1 : room < 0 ? -1 : room > 48 ? 1 : bubbleSide;
       const cx = hx + side * dist * Math.cos(ang);
       const absLeft = pos.x + cx - a;
       let maxLeft = vw - 8 - bw;
@@ -911,7 +1265,7 @@
       const left = pos.x + p.cx - a, top = pos.y + p.cy - b;
       return left < hr.right && left + bw > hr.left && top < hr.bottom && top + bh > hr.top;
     };
-    const tagline = hint ? hero.querySelector(".tagline") : null;
+    const tagline = hint ? hero.querySelector(".role") : null;
     const tr2 = tagline && tagline.getBoundingClientRect();
     const coversTagline = (p) => {
       if (!tr2 || !tr2.width) return false;
@@ -976,15 +1330,31 @@
     speech = { text, until: performance.now() + ms };
   }
 
+  // His own text and where it leads. On the ice it changes with each thing he brings (footer.js)
+  let own = { text: BUBBLE_TEXT, href: REPO_URL, from: Math.max(0, BUBBLE_TEXT.indexOf("? ") + 2) };
+  window.addEventListener("mascot:own", (e) => {
+    hush();
+    const [before, link = ""] = e.detail.text.split("|");
+    own = { ...e.detail, text: before + link, from: before.length };
+    typingDone = false;
+  });
+  window.addEventListener("mascot:say", (e) => say(e.detail.text, e.detail.ms));
+  // A comment of the moment leads nowhere
+  if (isHome) bubbleText.addEventListener("click", (e) => !speech && own.act && own.act(e));
+
   // One comment can wait for the current one to end (a greeting and a song can arrive together)
   let nextSpeech = null;
+  function hush() {
+    speech = nextSpeech = null;
+  }
+
   function sayNext(text, ms) {
     if (speech) nextSpeech = { text, ms };
     else say(text, ms);
   }
 
   // His own comments stay off the home menu, where the bubble belongs to the repository link
-  const chatty = () => !isHome || heroActive();
+  const chatty = () => !isHome || atOpening();
 
   function updateBubble(now) {
     if (!bubble) return;
@@ -995,11 +1365,12 @@
         nextSpeech = null;
       }
     }
-    const text = speech ? speech.text : partyStart >= 0 ? "" : BUBBLE_TEXT;
+    // The little face at the end never goes to a line of its own
+    const text = (speech ? speech.text : partyStart >= 0 ? "" : own.text).replace(/ (:\S)$/, "\u00a0$1");
     const rel = parseFloat(bubble.style.top);
     const top = pos.y + (isNaN(rel) ? -90 : rel);
-    const placed = speech ? true : isHome ? mode === "follow" && now - modeSince > 900 : (isIndex || is404) && now - modeSince > 1800;
-    const want = !!text && placed && !leaving && !dragging() && onScreen && top > 8 && fitsBeside();
+    const placed = speech ? true : isHome ? mode === "follow" && !errand && now - modeSince > 900 && now - downAt > 400 && seen.y + H * 0.4 < fadeEnd() : (isIndex || is404) && now - modeSince > 1800;
+    const want = !!text && placed && !leaving && !dragging() && now - downAt > 300 && onScreen && top > 8 && fitsBeside();
     const isOn = bubble.classList.contains("is-on");
 
     // New text: the cloud is sized again, and the home link only makes sense for his own text
@@ -1011,8 +1382,10 @@
       bubbleOff.textContent = text;
       bw = 0;
       if (isHome) {
-        if (speech) bubbleText.removeAttribute("href");
-        else bubbleText.setAttribute("href", REPO_URL);
+        if (speech || !own.href) bubbleText.removeAttribute("href");
+        else bubbleText.setAttribute("href", own.href);
+        bubbleText.target = /^http/.test(own.href) ? "_blank" : "_self";
+        bubbleText.setAttribute("aria-label", text);
       }
     };
 
@@ -1058,7 +1431,10 @@
     if (!speech && n === total) typingDone = true;
     if (n !== typedLen) {
       typedLen = n;
-      bubbleOn.textContent = text.slice(0, n);
+      // The words that are the link look like one
+      const from = isHome && !speech && own.href ? own.from : n;
+      bubbleOn.textContent = text.slice(0, Math.min(n, from));
+      if (n > from) bubbleOn.appendChild(document.createElement("u")).textContent = text.slice(from, n);
       bubbleOff.textContent = text.slice(n);
     }
   }
@@ -1097,6 +1473,23 @@
   const rainbowPalette = (light) => Array.from({ length: RAINBOW_STEPS }, (_, k) => `hsl(${(k * 360) / RAINBOW_STEPS} 90% ${light}%)`);
   const RAINBOW = { light: rainbowPalette(40), dark: rainbowPalette(64) };
 
+  // The characters are too small to model him by density alone, so light and shadow are in their colour: each material
+  // goes from a shadow to a highlight of its own colour
+  const TONES = 14;
+  const toneCache = new Map();
+  function tones(hex) {
+    let list = toneCache.get(hex);
+    if (list) return list;
+    const n = parseInt(hex.slice(1), 16);
+    const rgb = [n >> 16, (n >> 8) & 255, n & 255];
+    list = Array.from({ length: TONES }, (_, k) => {
+      const t = k / (TONES - 1);
+      return `rgb(${rgb.map((c) => Math.round(t < 0.6 ? c * (0.5 + (t / 0.6) * 0.5) : c + (255 - c) * ((t - 0.6) / 0.4) * 0.38)).join(" ")})`;
+    });
+    toneCache.set(hex, list);
+    return list;
+  }
+
   // A line of make-believe code on his computer's screen, read at column c: some lines are empty, the others are
   // indented and of varying length
   const CODE = "{}()[]<>=+-*/;:.#$&|01abcdefnrstx";
@@ -1108,16 +1501,12 @@
     return CODE[Math.floor(hash(c, line) * CODE.length)];
   }
 
-  function render(model, yaw, pitch, lift, bob = 0, raise = null) {
+  // "lie" goes from 0 (standing) to 1 (on his belly), a little past either end when he bounces
+  function render(model, yaw, pitch, lift, bob = 0, raise = null, lie = 0) {
     if (!cols || !rows) return;
     const style = getComputedStyle(canvas);
-    const textColor = style.color;
-    const colors = [
-      textColor,
-      style.getPropertyValue("--mascot-white").trim() || textColor,
-      style.getPropertyValue("--mascot-accent").trim() || textColor,
-      style.getPropertyValue("--mascot-red").trim() || textColor,
-    ];
+    const colors = ["body", "white", "accent", model.skin === "fone" ? "headphones" : "red"].map((name) => style.getPropertyValue(`--mascot-${name}`).trim());
+    const shades = colors.map(tones);
     const theme = canvas.getAttribute("data-theme") || document.documentElement.getAttribute("data-theme") || "light";
     // The party happens on a darkened screen, so he is drawn light on dark whatever the theme
     const isDark = theme === "dark" || partyLook;
@@ -1136,9 +1525,15 @@
     // The code on the screen moves up a line every 170 ms
     const scroll = reduceMotion.matches ? 0 : Math.floor(performance.now() / 170);
 
-    // Vertices: turn the model, project it and light it once per vertex
+    const tip = BELLY.tip * lie;
+    const ct = Math.cos(tip), st = Math.sin(tip);
+    const down = clamp(lie, 0, 1);
+    let low = Infinity;
+
+    // Vertices: pose and turn the model, and light it once per vertex
     for (let i = 0; i < V; i++) {
       let x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+      let nx = nor[i * 3], ny = nor[i * 3 + 1], nz = nor[i * 3 + 2];
       // At the desk, a flipper rises from the keys towards its raised pose
       const up = flip && raise && flip[i] ? raise[flip[i] - 1] : 0;
       if (up) {
@@ -1155,18 +1550,27 @@
         x = hx + dx * Math.cos(a) - dy * Math.sin(a);
         y = hy + dy1 * Math.cos(b) - dz * Math.sin(b);
         z = hz + dy1 * Math.sin(b) + dz * Math.cos(b);
+        // It floats straight up whatever he does
+        const dy2 = y - hy, dz2 = z - hz;
+        y = hy + dy2 * ct + dz2 * st;
+        z = hz - dy2 * st + dz2 * ct;
+      }
+      if (lie) {
+        bend(model, i, x, y, z, down, 1);
+        x = bent[0];
+        y = bent[1] * ct - bent[2] * st;
+        z = bent[1] * st + bent[2] * ct;
+        if (y < low) low = y;
+        bend(model, i, nx, ny, nz, down, 0);
+        nx = bent[0];
+        ny = bent[1] * ct - bent[2] * st;
+        nz = bent[1] * st + bent[2] * ct;
       }
       const z1 = -x * sy + z * cy;
-      const x1 = x * cy + z * sy;
-      const y2 = y * cp - z1 * sp + lift + (i < bobV ? bob : 0);
-      const z2 = y * sp + z1 * cp;
-      const depth = CAM_Z - z2;
-      const k = CAM_Z / depth;
-      sx[i] = ((x1 * k) / (half * aspect) * 0.5 + 0.5) * SW;
-      sY[i] = (0.5 - ((y2 * k) / half) * 0.5) * SH;
-      sz[i] = depth;
+      sx[i] = x * cy + z * sy;
+      sY[i] = y * cp - z1 * sp + (i < bobV ? bob : 0);
+      sz[i] = y * sp + z1 * cp;
 
-      const nx = nor[i * 3], ny = nor[i * 3 + 1], nz = nor[i * 3 + 2];
       const nz1 = -nx * sy + nz * cy;
       const nx1 = nx * cy + nz * sy;
       const ny2 = ny * cp - nz1 * sp;
@@ -1174,10 +1578,19 @@
       const diff = Math.max(0, nx1 * LIGHT[0] + ny2 * LIGHT[1] + nz2 * LIGHT[2]);
       const r = 1 - Math.max(0, nz2);
       const m = mats[i];
-      // A black body would vanish on a dark page, so it gets a little more ink there (more still in rainbow colours)
-      // At the party the red (the balloon, the party hat's stripes) is lit up too, so it does not fade into the dark
-      const albedo = isDark && m === 0 ? (partyLook ? 0.7 : rainbow ? 0.6 : 0.3) : partyLook && m === 3 ? 0.9 : ALBEDO[m];
-      lum[i] = albedo * (0.22 + diff * 0.85) + r * r * r * 0.28;
+      // The rim keeps his outline: lit on a dark page, in shadow on a light one
+      const rim = r * r * r * (isDark ? (m === 0 ? 0.5 : 0.12) : -0.35);
+      lum[i] = (isDark ? 0.22 : 0.16) + diff * 0.72 + rim;
+    }
+
+    // Projection. Lying down, whatever is lowest rests where his feet were
+    const fall = lie ? DESK.floor - low : 0;
+    for (let i = 0; i < V; i++) {
+      const depth = CAM_Z - sz[i] - fall * sp;
+      const k = CAM_Z / depth;
+      sx[i] = ((sx[i] * k) / (half * aspect) * 0.5 + 0.5) * SW;
+      sY[i] = (0.5 - (((sY[i] + fall * cp + lift) * k) / half) * 0.5) * SH;
+      sz[i] = depth;
     }
 
     // Triangles into the depth buffer
@@ -1187,7 +1600,8 @@
       const a = idx[t * 3], b = idx[t * 3 + 1], c = idx[t * 3 + 2];
       const x0 = sx[a], y0 = sY[a], x1 = sx[b], y1 = sY[b], x2 = sx[c], y2 = sY[c];
       const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
-      if (area >= 0) continue;
+      // Lying down, both sides are drawn: his beak no longer hides the opening under it
+      if (lie ? !area : area >= 0) continue;
 
       const minX = Math.max(0, Math.floor(Math.min(x0, x1, x2)));
       const maxX = Math.min(SW - 1, Math.ceil(Math.max(x0, x1, x2)));
@@ -1222,8 +1636,7 @@
     // Cells: coverage, average light and the material that covers most of them
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
-    // Dark glyphs on a light page read thinner than light ones on dark, so the light theme draws them bold
-    ctx.font = `${isDark ? "" : "bold "}${cellH}px ${FONT}`;
+    ctx.font = `bold ${cellH}px ${FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
@@ -1231,7 +1644,14 @@
     const offY = (cssH - rows * cellH) / 2;
     let lastColor = "";
 
+    // The ice gives his feet back, every other row, less and less as it goes down
+    const deep = H * 0.2;
+    const twins = [];
+
     for (let j = 0; j < rows; j++) {
+      const y = offY + (j + 0.5) * cellH;
+      const over = docked ? glass - y : -1;
+      const twin = over > 0 && over < deep && j % 2;
       // The first screen cell of the row, where its line of code starts
       let screenAt = -1;
       for (let i = 0; i < cols; i++) {
@@ -1251,17 +1671,16 @@
         let material = m1 >= m0 && m1 >= m2 ? 1 : m2 > m0 ? 2 : 0;
         if (m3 > m0 && m3 > m1 && m3 > m2) material = 3;
         let ch;
+        let tone = 0;
         if (m4 > m0 && m4 > m1 && m4 > m2 && m4 > m3) {
           material = 4;
           if (screenAt < 0) screenAt = i;
           ch = screenGlyph(i - screenAt, j + scroll);
           if (!ch) continue;
         } else {
-          const lo = isDark ? 0.14 : 0;
-          const l = clamp(sum / count + (hash(i, j) - 0.5) * 0.06, lo, 1);
-
-          // Dark theme draws light parts with more ink, light theme the opposite
-          const ink = clamp(isDark ? l : 1 - l * 0.8, 0.1, 1);
+          tone = clamp(sum / count, 0, 1);
+          // Dense characters all over, thinner only where he ends, so the silhouette stays clean
+          const ink = clamp(0.66 + tone * 0.3 + (hash(i, j) - 0.5) * 0.1, 0, 1) * (0.6 + 0.4 * (count / (SS * SS)));
           ch = RAMP[Math.min(RAMP.length - 1, Math.floor(ink * RAMP.length))];
           if (ch === " ") continue;
         }
@@ -1271,13 +1690,24 @@
           ? colors[2]
           : rainbow && material === 0
             ? rainbow[(((Math.floor(((i + j * 0.6) / cols) * RAINBOW_STEPS * 3 - drift)) % RAINBOW_STEPS) + RAINBOW_STEPS) % RAINBOW_STEPS]
-            : colors[material];
+            : shades[material][Math.round(tone * (TONES - 1))];
         if (color !== lastColor) {
           ctx.fillStyle = color;
           lastColor = color;
         }
-        ctx.fillText(ch, offX + (i + 0.5) * cellW, offY + (j + 0.5) * cellH);
+        const x = offX + (i + 0.5) * cellW;
+        ctx.fillText(ch, x, y);
+        if (twin) twins.push(ch, x, color);
       }
+      if (!twins.length) continue;
+      ctx.globalAlpha = 0.36 * (1 - over / deep);
+      for (let k = 0; k < twins.length; k += 3) {
+        ctx.fillStyle = twins[k + 2];
+        ctx.fillText(twins[k], twins[k + 1], glass + over);
+      }
+      twins.length = 0;
+      ctx.globalAlpha = 1;
+      lastColor = "";
     }
   }
 
@@ -1309,13 +1739,13 @@
   // a bright red balloon
   function partyColors(on) {
     if (!on) {
-      canvas.style.color = "";
+      canvas.style.removeProperty("--mascot-body");
       canvas.style.removeProperty("--mascot-white");
       canvas.style.removeProperty("--mascot-accent");
       canvas.style.removeProperty("--mascot-red");
       return;
     }
-    canvas.style.color = "#d6d9e8";
+    canvas.style.setProperty("--mascot-body", "#a9aec4");
     canvas.style.setProperty("--mascot-white", "#ffffff");
     canvas.style.setProperty("--mascot-accent", "#ffd21f");
     canvas.style.setProperty("--mascot-red", "#ff3b5c");
@@ -1409,8 +1839,9 @@
     if (!pos) return;
     const style = getComputedStyle(box);
     const palette = [style.color, style.getPropertyValue("--mascot-accent").trim(), style.getPropertyValue("--mascot-white").trim()].filter(Boolean);
-    const ox = pos.x + W / 2;
-    const oy = pos.y + H * 0.35;
+    // From the middle of the screen when he is away from it
+    const ox = gone ? vw / 2 : seen.x + W / 2;
+    const oy = gone ? vh / 2 : seen.y + H * 0.35;
     for (let i = 0; i < 36; i++) {
       const dot = document.createElement("i");
       dot.className = "mascot-confetti";
@@ -1472,6 +1903,10 @@
     lastActive = partyStart;
     if (baseModel) model = dressed();
     sleeping = false;
+    if (docked) hush();
+    if (toy && errand) toy.hide(true);
+    errand = 0;
+    dock(false);
     confetti();
     growTux();
     window.dispatchEvent(new CustomEvent("party:start", { detail: { ms: PARTY_MS } }));
@@ -1540,7 +1975,7 @@
     justDragged = false;
     // A second finger is ignored while one is already dragging
     if (drag || !pos || partyStart >= 0 || !canDrag() || (e.pointerType === "mouse" && e.button !== 0)) return;
-    drag = { touch: e.pointerType !== "mouse", id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, x: pos.x, y: pos.y, moved: false };
+    drag = { touch: e.pointerType !== "mouse", id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, x: pos.x, y: pos.y, since: performance.now(), moved: false };
     try {
       hit.setPointerCapture(e.pointerId);
     } catch (_) {}
@@ -1552,6 +1987,11 @@
     const dy = e.clientY - drag.sy;
     if (!drag.moved) {
       if (Math.hypot(dx, dy) < (drag.touch ? DRAG_PX.touch : DRAG_PX.mouse)) return;
+      // A quick push up with the finger is meant for the page
+      if (drag.touch && isHome && -dy > Math.abs(dx) && performance.now() - drag.since < 160) {
+        drag = null;
+        return pass(true);
+      }
       drag.moved = true;
       box.classList.add("is-dragging");
     }
@@ -1580,6 +2020,19 @@
   // Switching apps or tabs mid-drag must not leave him stuck to a finger that is gone
   window.addEventListener("blur", endDrag);
   document.addEventListener("visibilitychange", () => document.hidden && endDrag());
+
+  // A tap that went through him is still his, unless it landed on something of the page
+  window.addEventListener(
+    "click",
+    (e) => {
+      if (hit.style.pointerEvents !== "none" || gone || !e.isTrusted || !spotParent.contains(e.target) || e.target.closest("a, button, input, textarea")) return;
+      const r = hit.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      e.stopPropagation();
+      hit.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: e.detail }));
+    },
+    true
+  );
 
   hit.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -1617,13 +2070,15 @@
     }
   });
 
-  // A somersault when the theme changes, as the dither wave starts to sweep
+  // A somersault when the theme changes, as the dither wave starts to sweep; on his belly he spins instead
   const themeToggle = document.getElementById("themeToggle");
   if (themeToggle) {
     themeToggle.addEventListener(
       "click",
       () => {
-        if (!reduceMotion.matches) flipStart = performance.now() + 100;
+        if (reduceMotion.matches) return;
+        if (lie > 0.5) spin(performance.now());
+        else flipStart = performance.now() + 100;
       },
       true
     );
@@ -1647,14 +2102,14 @@
   // Remember where he is, for the next page
   window.addEventListener("pagehide", () => {
     try {
-      if (!pos || box.hidden) sessionStorage.removeItem(STORE_KEY);
+      if (!pos || box.hidden || gone) sessionStorage.removeItem(STORE_KEY);
       else {
         // The last frame goes along, so the next page can show him at once while the model loads
         let img = "";
         try {
           if (model && onScreen) img = canvas.toDataURL("image/png");
         } catch (_) {}
-        sessionStorage.setItem(STORE_KEY, JSON.stringify({ x: pos.x, y: pos.y, yaw, pitch, img, t: Date.now() }));
+        sessionStorage.setItem(STORE_KEY, JSON.stringify({ ...seen, yaw, pitch, img, t: Date.now() }));
       }
     } catch (_) {}
   });
@@ -1674,10 +2129,11 @@
 
     if (!model || document.hidden || !onScreen) return;
 
-    // 30 fps is plenty for ASCII, and 4 fps when motion is reduced (only to follow theme changes)
+    // 30 fps is plenty for ASCII, but not for his drop or his slide, and 4 fps when motion is reduced (only to follow theme changes)
     acc += dt;
-    const step = reduceMotion.matches ? 250 : 33;
+    const step = reduceMotion.matches ? 250 : speed || Math.abs(lieSpeed) > 0.1 || (lie && Math.abs(heading) < 0.97) ? 15 : 33;
     if (acc < step) return;
+    const catchUp = 1 - Math.pow(0.9, acc / 33);
     acc = 0;
 
     let lift = 0;
@@ -1701,8 +2157,10 @@
         targetPitch = clamp(((pointer.y - cyy) / (window.innerHeight / 2)) * 0.3, -0.3, 0.3);
       }
 
-      yaw += (targetYaw - yaw) * 0.1;
-      pitch += (targetPitch - pitch) * 0.1;
+      // He watches it go before he goes after it
+      if (errand === 1) yaw += (1.1 - yaw) * catchUp;
+      yaw += (targetYaw - yaw) * catchUp;
+      pitch += (targetPitch - pitch) * catchUp;
 
       if (spinStart >= 0) {
         const p = (now - spinStart) / SPIN_MS;
@@ -1741,6 +2199,9 @@
         }
       }
 
+      // He cannot keep still while it is in someone's hand
+      if (toy && toy.held && !errand) lift = Math.max(lift, Math.abs(Math.sin((now / 300) * Math.PI)) * 0.09);
+
       // A small bob to the music, about 120 bpm
       if (music && !sleeping && partyStart < 0) lift = Math.max(lift, Math.abs(Math.sin((now / 500) * Math.PI)) * 0.06);
 
@@ -1767,8 +2228,16 @@
       raise[0] = raise[1] = 0;
     }
 
+    // On his belly he faces the way he slides, still glancing at the pointer; he hops into and out of it
+    const down = clamp(lie, 0, 1);
+    const turn = yaw + (heading * BELLY.yaw - yaw * 0.8) * down;
+    const tilt = pitch + (BELLY.view - pitch * 0.75) * down;
+    if (spinStart < 0) lift *= 1 - down;
+    lift += Math.sin(Math.PI * down) * 0.2;
+    // The line of the ice is under his feet, and his belly has to reach it
+    if (docked) lift -= ((STAND - GROUND) / 0.3125) * down;
     // The desk is seen a little from above, so the keyboard under his flippers shows
-    render(model, yaw + spinYaw, pitch + flipPitch + (atDesk ? DESK.pitch : 0), lift, bob, raise);
+    render(model, turn + spinYaw, tilt + flipPitch + (atDesk ? DESK.pitch : 0), lift, bob, raise, lie);
   }
 
   measure();
@@ -1776,7 +2245,12 @@
     measure();
     refitBubble();
   });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refitBubble);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      measureLine();
+      refitBubble();
+    });
+  }
   if ("ResizeObserver" in window) {
     new ResizeObserver(layout).observe(canvas);
   } else {

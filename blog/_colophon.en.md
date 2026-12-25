@@ -12,8 +12,8 @@ date: 2026-10-20
 
 ## Visuals
 
-- **Fonts:** Tiny5, a pixel font, and Agave Nerd Font in the terminal. Both are served by the site itself as small subsets.
-- **Theme transition:** the theme button triggers a dither wave (a 4×4 Bayer matrix on a `<canvas>`) sweeping from the top-right corner. Each element flips its colors the moment the wave reaches it rather than all at once.
+- **Fonts:** Familjen Grotesk on the site and Agave Nerd Font in the terminal. Both are served by the site itself as small subsets.
+- **Theme transition:** the theme cord triggers a soft-edged wave, drawn on a `<canvas>`, sweeping from the top-right corner. Each element flips its colors the moment the wave reaches it rather than all at once.
 - **Project hover:** the letters of each project name flip in 3D one after another, and turn back in reverse order when the cursor leaves.
 
 ## Tux
